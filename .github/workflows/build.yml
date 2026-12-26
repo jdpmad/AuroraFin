@@ -1,7 +1,8 @@
 name: AuroraFin
 
 # Descarrega o StreamFinEX (numa versão fixa), aplica as alterações do
-# aurorafin.patch e compila o AuroraFin.nro para a Nintendo Switch.
+# aurorafin.patch e compila o AuroraFin.nro para a Nintendo Switch. No fim
+# publica-o em Releases, que é onde a app procura atualizações.
 
 on:
   push:
@@ -11,6 +12,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     container:
       image: devkitpro/devkita64:20260219
     env:
@@ -47,9 +50,35 @@ jobs:
     - name: Compilar
       run: |
         cmake -S source -B build -DCMAKE_BUILD_TYPE=Release -DPLATFORM_SWITCH=ON -DBUILTIN_NSP=OFF \
-          -DVERSION_BUILD=${{ github.run_number }}
+          -DVERSION_BUILD=${{ github.run_number }} -DUPDATE_REPOSITORY=${{ github.repository }}
         make -C build AuroraFin.nro -j$(nproc)
+    - name: Ler a versão
+      id: version
+      run: |
+        number() { sed -n "s/^set(VERSION_$1 \"\([0-9]*\)\").*/\1/p" source/CMakeLists.txt; }
+        echo "tag=v$(number MAJOR).$(number MINOR).$(number ALTER)" >> "$GITHUB_OUTPUT"
     - uses: actions/upload-artifact@v4
       with:
         name: AuroraFin
         path: build/AuroraFin.nro
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: AuroraFin
+    - name: Publicar
+      run: |
+        if gh release view "$TAG" > /dev/null 2>&1; then
+          gh release upload "$TAG" AuroraFin.nro --clobber
+        else
+          gh release create "$TAG" AuroraFin.nro --target "$GITHUB_SHA" --title "AuroraFin ${TAG#v}" --notes ""
+        fi
