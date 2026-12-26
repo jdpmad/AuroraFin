@@ -12,6 +12,9 @@ Main changes from StreamFinEX 0.3.9:
 - next episode, playback controls, Portuguese interface
 - Stremio and MyAnimeList accounts: shared progress, watched marks, library, lists
 - search by kind, one-press play, bottom strip, language preferences
+- discover page, calendar, new episodes, filler marks, spoiler hiding
+- skip opening, episode and source panel in the player, subtitle look
+- animations, updates from GitHub releases
 - server certificates are verified
 - usage reporting to Google Analytics removed; own icon
 
@@ -20,5 +23,14 @@ Bundled:
   generator library by Project Nayuki, MIT License
 - resources/cacert.pem: Mozilla's root certificates, as packaged by certifi,
   Mozilla Public License 2.0
+
+- app/src/api/enemies_to_lovers.inc: titles, years, scores and picture
+  addresses from the anime-offline-database by manami-project
+  (https://github.com/manami-project/anime-offline-database), made available
+  under the Open Database License 1.0
+  (https://opendatacommons.org/licenses/odbl/1-0/)
+
+Used at run time: AniSkip (opening and ending times), Jikan and Kitsu (anime
+data), Cinemeta (movies and series).
 
 Not affiliated with Stremio, AniSync, MyAnimeList, AniList or Nintendo.

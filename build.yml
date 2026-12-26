@@ -1,0 +1,84 @@
+name: AuroraFin
+
+# Descarrega o StreamFinEX (numa versão fixa), aplica as alterações do
+# aurorafin.patch e compila o AuroraFin.nro para a Nintendo Switch. No fim
+# publica-o em Releases, que é onde a app procura atualizações.
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    container:
+      image: devkitpro/devkita64:20260219
+    env:
+      PORTLIBS: https://github.com/dragonflylee/switchfin/releases/download/switch-portlibs
+      BASE_COMMIT: 4ea3cecb3afd91b3b7feff7595b4b74a6e883b4a
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        path: aurora
+    - uses: actions/checkout@v4
+      with:
+        repository: Kirbosh/StreamFinEX
+        ref: ${{ env.BASE_COMMIT }}
+        path: source
+    - name: Aplicar alterações
+      run: |
+        git config --system --add safe.directory '*'
+        git -C source apply --whitespace=nowarn ../aurora/aurorafin.patch
+    - name: Instalar bibliotecas
+      run: |
+        # O projeto de origem apaga as versões antigas quando publica novas.
+        # Se uma destas já não existir, usa a mais recente que lá estiver.
+        curl -fsSL https://api.github.com/repos/dragonflylee/switchfin/releases/tags/switch-portlibs > assets.json || true
+        for pkg in mbedtls-3.6.8-1 libssh2-1.11.1-1 dav1d-1.5.5-1 curl-8.23.0-3 ffmpeg-7.1.6-5 libmpv-0.36.0-5; do
+          file="switch-${pkg}-any.pkg.tar.zst"
+          if ! curl -fsSL -o "$file" "$PORTLIBS/$file"; then
+            lib="${pkg%%-*}"
+            file=$(grep -o "switch-${lib}-[0-9][^\"/]*-any.pkg.tar.zst" assets.json | sort -uV | tail -n 1)
+            echo "::warning::${pkg} já não existe, a usar ${file:-nada}"
+            curl -fsSL -o "$file" "$PORTLIBS/$file"
+          fi
+          dkp-pacman --noconfirm -U "$file"
+        done
+    - name: Compilar
+      run: |
+        cmake -S source -B build -DCMAKE_BUILD_TYPE=Release -DPLATFORM_SWITCH=ON -DBUILTIN_NSP=OFF \
+          -DVERSION_BUILD=${{ github.run_number }} -DUPDATE_REPOSITORY=${{ github.repository }}
+        make -C build AuroraFin.nro -j$(nproc)
+    - name: Ler a versão
+      id: version
+      run: |
+        number() { sed -n "s/^set(VERSION_$1 \"\([0-9]*\)\").*/\1/p" source/CMakeLists.txt; }
+        echo "tag=v$(number MAJOR).$(number MINOR).$(number ALTER)" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: AuroraFin
+        path: build/AuroraFin.nro
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: AuroraFin
+    - name: Publicar
+      run: |
+        if gh release view "$TAG" > /dev/null 2>&1; then
+          gh release upload "$TAG" AuroraFin.nro --clobber
+        else
+          gh release create "$TAG" AuroraFin.nro --target "$GITHUB_SHA" --title "AuroraFin ${TAG#v}" --notes ""
+        fi
