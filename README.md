@@ -38,7 +38,7 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 | Continuar a ver, detalhes, episódios | + | Escolher a fonte à mão |
 | Episódios | L / R | Mudar de temporada |
 | Episódios | X | Marcar como visto ou não visto |
-| Episódios | Y | Descarregar para o cartão SD, ou apagar |
+| Episódios | Y | Descarregar para o cartão SD, da melhor fonte ou de uma à escolha; ou apagar |
 | Fontes | X | Mostrar as fontes escondidas |
 | Fontes | Y | Usar sempre nesta série, preferir o grupo ou nunca o usar |
 | Fontes | − | Descarregar essa fonte |
@@ -47,7 +47,8 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 | Leitor | ← / → | Recuar ou avançar 10 s |
 | Leitor | ZL / ZR | Recuar ou avançar 85 s, a duração de uma abertura |
 | Leitor | X | Ligar ou desligar as legendas |
-| Leitor | Y | Episódios e fontes. Nas fontes, X marca a favorita |
+| Leitor | Y | Episódios e fontes |
+| Leitor, em Fontes ou Legendas | X | Marcar como favorita: é usada em todos os episódios desse título |
 | Leitor | ↓ / ↑ | Mostrar os controlos, com o cursor nos botões / na barra |
 | Leitor | + | Definições: episódios, fontes, legendas, áudio, reprodução e imagem |
 
@@ -89,6 +90,8 @@ Sem rede, as alterações ficam guardadas e são enviadas depois. As sessões fi
 
 Aos 75% de um episódio de anime, a app avisa o AniSync e o MyAnimeList. Também funciona com animes abertos em Séries ou Filmes: a app pergunta ao addon Anime Kitsu a que anime e episódio correspondem. Se ele não souber, não marca nada. Marcar um episódio como visto também avisa.
 
+Também funciona ao contrário: ao abrir, e de 10 em 10 minutos, a app vê no MyAnimeList e no Stremio o que já viste noutros aparelhos, e o Continuar a ver passa para o episódio certo.
+
 Ao acabar um anime, podes dar-lhe nota e ver as temporadas e filmes que o continuam.
 
 ## Se um anime não tiver fontes
@@ -101,7 +104,7 @@ O erro fica guardado no cartão. Ao voltares a abrir a app, ela pergunta se o qu
 
 ## Quando aparecem os botões Saltar abertura e Próximo episódio
 
-A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim.
+A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim. Se andares para trás e voltares a passar por essa parte, o botão aparece outra vez.
 
 ## Se nada carregar
 
