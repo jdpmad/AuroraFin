@@ -31,8 +31,18 @@ jobs:
         git -C source apply --whitespace=nowarn ../aurora/aurorafin.patch
     - name: Instalar bibliotecas
       run: |
-        for pkg in mbedtls-3.6.5-1 libssh2-1.11.1-1 dav1d-1.5.3-1 curl-8.16.0-2 ffmpeg-7.1.5-5 libmpv-0.36.0-5; do
-          dkp-pacman --noconfirm -U $PORTLIBS/switch-${pkg}-any.pkg.tar.zst
+        # O projeto de origem apaga as versões antigas quando publica novas.
+        # Se uma destas já não existir, usa a mais recente que lá estiver.
+        curl -fsSL https://api.github.com/repos/dragonflylee/switchfin/releases/tags/switch-portlibs > assets.json || true
+        for pkg in mbedtls-3.6.8-1 libssh2-1.11.1-1 dav1d-1.5.5-1 curl-8.23.0-3 ffmpeg-7.1.6-5 libmpv-0.36.0-5; do
+          file="switch-${pkg}-any.pkg.tar.zst"
+          if ! curl -fsSL -o "$file" "$PORTLIBS/$file"; then
+            lib="${pkg%%-*}"
+            file=$(grep -o "switch-${lib}-[0-9][^\"/]*-any.pkg.tar.zst" assets.json | sort -uV | tail -n 1)
+            echo "::warning::${pkg} já não existe, a usar ${file:-nada}"
+            curl -fsSL -o "$file" "$PORTLIBS/$file"
+          fi
+          dkp-pacman --noconfirm -U "$file"
         done
     - name: Compilar
       run: |
