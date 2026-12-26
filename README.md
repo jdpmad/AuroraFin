@@ -27,6 +27,7 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 | Todo o lado | faixa em baixo | Mostra o que cada botão faz nessa página |
 | Início | Y | Pesquisar filmes, séries e anime |
 | Início | X | Juntar à biblioteca, ou tirar de Continuar a ver |
+| Qualquer poster | + | Menu rápido: ver, abrir, biblioteca, Plan to Watch, completo, mais como este |
 | Início | R, ou o cartão Ver mais | Ver o resto dessa fila no Descobrir |
 | Continuar a ver | − | Abrir a página, sem começar a ver |
 | Descobrir | L / R | Trocar entre Filmes, Séries, Anime e As minhas listas |
@@ -36,12 +37,15 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 | Continuar a ver, detalhes, episódios | + | Escolher a fonte à mão |
 | Episódios | L / R | Mudar de temporada |
 | Episódios | X | Marcar como visto ou não visto |
-| Fontes | X | Mostrar as fontes 4K/AV1 escondidas |
+| Episódios | Y | Descarregar para o cartão SD, ou apagar |
+| Fontes | X | Mostrar as fontes escondidas |
+| Fontes | Y | Usar sempre nesta série, preferir o grupo ou nunca o usar |
+| Fontes | − | Descarregar essa fonte |
 | Leitor | A | Pausar. Com o botão Saltar ou Próximo episódio no ecrã, faz isso |
 | Leitor | ← / → | Recuar ou avançar 10 s |
 | Leitor | ZL / ZR | Recuar ou avançar 85 s, a duração de uma abertura |
-| Leitor | X | Legenda seguinte |
-| Leitor | Y | Lista de episódios e de fontes, sem sair do vídeo |
+| Leitor | X | Legendas: idioma, versão, atraso, tamanho e altura |
+| Leitor | Y | Episódios, fontes e opções, sem sair do vídeo. Nas fontes, X marca a favorita |
 | Leitor | ↑ ou ↓ | Mostrar os controlos |
 | Leitor | + | Áudio, legendas e imagem |
 
@@ -50,13 +54,19 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 - **As minhas filas:** as do teu início, por ordem e com a origem de cada uma. A agarra e move, Y põe no topo, X retira.
 - **Adicionar filas:** todas as disponíveis, agrupadas por origem.
 - **Aspeto:** tamanho dos posters, destaque no topo, faixa em baixo, animações e esconder spoilers (desfoca as imagens dos episódios por ver).
-- **Leitor:** ver com um só toque, episódio seguinte automático, idioma do áudio e das legendas, salto de ZL/ZR, saltar abertura e fontes 4K/AV1.
-- **Legendas:** tamanho, cor, posição e fundo.
+- **Leitor:** ver com um só toque, episódio seguinte automático, idioma do áudio e das legendas, salto de ZL/ZR, saltar abertura e o que o A faz em Continuar a ver.
+- **Legendas:** idioma, OpenSubtitles, tamanho, cor, posição e fundo.
+- **Fontes:** qualidade e tamanho preferidos, troca automática quando uma falha, grupos preferidos ou excluídos.
 - **Atualizações:** instala a versão nova que estiver em Releases, sem tirar o cartão.
+- **Cópia:** guarda as definições, o progresso e a biblioteca no cartão ou no telemóvel, e repõe-nos. As sessões e os links dos addons ficam de fora.
 
 ## Descobrir
 
-Em anime há temas prontos, como Romcom na escola e Enemies to lovers, e podes juntar dois géneros, um ano e uma ordem. A lista Enemies to lovers foi escolhida à mão, porque nenhum site tem esse género. Os outros resultados vêm do MyAnimeList, através do Jikan; se o Jikan não responder, vêm do addon Anime Kitsu, que só filtra por um género. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
+Em anime podes juntar até três géneros, um ano e uma ordem. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Os outros resultados vêm do MyAnimeList, através do Jikan; se o Jikan não responder, vêm do addon Anime Kitsu, que só filtra por um género. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
+
+## Descarregados e estatísticas
+
+Estão os dois na Biblioteca. Os descarregamentos fazem-se um de cada vez, com a app aberta, e param enquanto vês um vídeo da rede. Em cartões FAT32, um ficheiro não pode passar dos 4 GB. As estatísticas ficam só na consola.
 
 ## Contas
 
@@ -73,9 +83,11 @@ Os animes ganham os botões Plan to Watch e Completo, e o teu progresso avança 
 
 Sem rede, as alterações ficam guardadas e são enviadas depois. As sessões ficam em ficheiros no cartão SD, sem cifra: quem tiver o cartão tem acesso a elas. Desligar a conta em Contas apaga-as da consola; o Client ID e o secret do MyAnimeList ficam, para poderes voltar a ligar.
 
-## AniSync
+## AniSync e animes em Séries e Filmes
 
-Aos 75% de um episódio de anime, a app avisa o AniSync, que atualiza a tua conta. Isto só acontece com animes que têm ID do Kitsu ou do MyAnimeList, não com séries da pesquisa normal. Marcar um episódio como visto também avisa.
+Aos 75% de um episódio de anime, a app avisa o AniSync e o MyAnimeList. Também funciona com animes abertos em Séries ou Filmes: a app pergunta ao addon Anime Kitsu a que anime e episódio correspondem. Se ele não souber, não marca nada. Marcar um episódio como visto também avisa.
+
+Ao acabar um anime, podes dar-lhe nota e ver as temporadas e filmes que o continuam.
 
 ## Se um anime não tiver fontes
 
