@@ -482,7 +482,7 @@ index 88ec5b8..0000000
 -* fix: setting selection which required restart
 -* fix searies tab layout
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0894912..0d04eb7 100644
+index 0894912..010d9fb 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -51,12 +51,12 @@ message(STATUS "git commit ${GIT_TAG_SHORT} build ${VERSION_BUILD}")
@@ -495,7 +495,7 @@ index 0894912..0d04eb7 100644
 -set(VERSION_MINOR "3")
 -set(VERSION_ALTER "9")
 +set(VERSION_MINOR "8")
-+set(VERSION_ALTER "0")
++set(VERSION_ALTER "1")
  set(PROJECT_TITLEID "010ff000ffff0003")
 -set(PROJECT_AUTHOR "Kirbosh")
 +set(PROJECT_AUTHOR "AuroraFin")
@@ -563,10 +563,10 @@ index 0000000..f3078ed
 +
 +Not affiliated with Stremio, AniSync, MyAnimeList, AniList or Nintendo.
 diff --git a/README.md b/README.md
-index 4514098..e51d107 100644
+index 4514098..bd99348 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,186 +1,112 @@
+@@ -1,186 +1,113 @@
 -<p align="center">
 -  <img src="images/logo.png" alt="StreamFinEX" width="160" />
 -</p>
@@ -722,7 +722,8 @@ index 4514098..e51d107 100644
 +| Leitor | ← / → | Recuar ou avançar 10 s |
 +| Leitor | ZL / ZR | Recuar ou avançar 85 s, a duração de uma abertura |
 +| Leitor | X | Ligar ou desligar as legendas |
-+| Leitor | Y | Episódios e fontes. Nas fontes, X marca a favorita |
++| Leitor | Y | Episódios e fontes |
++| Leitor, em Fontes ou Legendas | X | Marcar como favorita: é usada em todos os episódios desse título |
 +| Leitor | ↓ / ↑ | Mostrar os controlos, com o cursor nos botões / na barra |
 +| Leitor | + | Definições: episódios, fontes, legendas, áudio, reprodução e imagem |
  
@@ -842,7 +843,7 @@ index 4514098..e51d107 100644
 +
 +## Quando aparecem os botões Saltar abertura e Próximo episódio
 +
-+A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim.
++A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim. Se andares para trás e voltares a passar por essa parte, o botão aparece outra vez.
 +
 +## Se nada carregar
 +
@@ -1386,10 +1387,10 @@ index 0000000..b0617e3
 +};
 diff --git a/app/include/activity/stremio_player.hpp b/app/include/activity/stremio_player.hpp
 new file mode 100644
-index 0000000..1987091
+index 0000000..7d0f6c0
 --- /dev/null
 +++ b/app/include/activity/stremio_player.hpp
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,66 @@
 +/*
 +    The player, for titles that come from addons
 +    Adds to the video view what a series needs: a button to skip the opening,
@@ -1444,6 +1445,8 @@ index 0000000..1987091
 +    Host host;
 +    VideoView* video = nullptr;
 +    std::vector<anime_info::Interval> intervals;
++    std::set<size_t> skipped;   // those that were skipped unasked
++    double lastNow = 0;
 +    std::set<size_t> handled;   // intervals already dealt with
 +    bool searched = false, loaded = false, nextHandled = false;
 +    Offer offer = NONE;
@@ -1456,10 +1459,10 @@ index 0000000..1987091
 +};
 diff --git a/app/include/activity/stremio_player_menu.hpp b/app/include/activity/stremio_player_menu.hpp
 new file mode 100644
-index 0000000..fa975dc
+index 0000000..5de8b9e
 --- /dev/null
 +++ b/app/include/activity/stremio_player_menu.hpp
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,71 @@
 +/*
 +    Settings of the player
 +    Everything there is to choose while watching, by category, in a sheet at
@@ -1481,13 +1484,18 @@ index 0000000..fa975dc
 +    PlayerMenu(const StremioPlayer::Host& host, int page, std::function<void()> onOption, std::function<void()> onInfo);
 +    ~PlayerMenu() override;
 +    bool isTranslucent() override { return true; }
++    brls::View* getDefaultFocus() override;
 +    void draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
 +        brls::FrameContext* ctx) override;
 +
 +private:
 +    void show(int page);
++    void favourite();   // X, in the sources and the subtitles
++    void tip(brls::Box* to, const std::string& text);
++    bool opening = true;  // nothing the focus does on its way in counts
++    bool direct = false;  // opened at one page on purpose
 +    void showEpisodes();
-+    void showSources(size_t focus);
++    void showSources(size_t focus, bool enter = true);
 +    void showSubtitles();
 +    void showLook();
 +    void showAudio();
@@ -4216,10 +4224,10 @@ index 0000000..b317d80
 +}  // namespace subtitle_style
 diff --git a/app/include/utils/subtitles.hpp b/app/include/utils/subtitles.hpp
 new file mode 100644
-index 0000000..605cb09
+index 0000000..6311870
 --- /dev/null
 +++ b/app/include/utils/subtitles.hpp
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,44 @@
 +/*
 +    Subtitles for what is playing
 +    Those in the file, those that come with the source, those of the subtitles
@@ -4252,6 +4260,11 @@ index 0000000..605cb09
 +void select(const Track& t);       // also becomes the preferred language
 +void off();
 +std::string toggle();  // off, or back to the last one; returns what is on, "" = nothing
++
++// The favourite of a title: those like it are switched on in every episode.
++bool isFavourite(const Track& t);
++void setFavourite(const Track& t, bool on);
++
 +bool searching();                  // answers are still on their way
 +brls::VoidEvent* changed();        // more were found
 +
@@ -4261,10 +4274,10 @@ index 0000000..605cb09
 +}  // namespace subtitles
 diff --git a/app/include/utils/ui_prefs.hpp b/app/include/utils/ui_prefs.hpp
 new file mode 100644
-index 0000000..fcd744a
+index 0000000..06f1bc3
 --- /dev/null
 +++ b/app/include/utils/ui_prefs.hpp
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,77 @@
 +/*
 +    Interface preferences, changed on the Customize screen and in the player.
 +    Stored in configDir/ui.json.
@@ -4303,6 +4316,7 @@ index 0000000..fcd744a
 +    int resolution = 0;     // preferred: 0 = 1080p, 1 = 720p (lighter on the Wi-Fi)
 +    int maxSize = 0;        // GB per episode, 0 = any
 +    std::map<std::string, std::string> favourites;  // title -> its favourite source
++    std::map<std::string, std::string> favouriteSubs;  // title -> its favourite subtitles
 +    std::map<std::string, int> groups;  // release group -> 1 prefer, -1 never
 +    bool verifyTls = true;  // check certificates (accounts always do)
 +    bool sameLists = false;  // MyAnimeList rows an addon also has were switched off, once
@@ -4322,7 +4336,7 @@ index 0000000..fcd744a
 +    static UiPrefs load();
 +};
 +NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(UiPrefs, posterSize, hero, skipSeconds, autoplay, showHeavy, oneTouch, strip,
-+    audio, subtitles, animations, skipOpening, skipButton, hideSpoilers, subSize, subColor, subPosition, subBox, subForce, continueOpens, onlineSubs, failover, resolution, maxSize, favourites, groups, verifyTls, sameLists, toldNoLists, searches, sources);
++    audio, subtitles, animations, skipOpening, skipButton, hideSpoilers, subSize, subColor, subPosition, subBox, subForce, continueOpens, onlineSubs, failover, resolution, maxSize, favourites, favouriteSubs, groups, verifyTls, sameLists, toldNoLists, searches, sources);
 +
 +inline UiPrefs UiPrefs::load() {
 +    UiPrefs prefs;
@@ -8859,10 +8873,10 @@ index 0000000..58d6eea
 +}
 diff --git a/app/src/activity/stremio_player.cpp b/app/src/activity/stremio_player.cpp
 new file mode 100644
-index 0000000..19cbb59
+index 0000000..4d5ba4b
 --- /dev/null
 +++ b/app/src/activity/stremio_player.cpp
-@@ -0,0 +1,287 @@
+@@ -0,0 +1,313 @@
 +/*
 +    The player -- implementation.
 +*/
@@ -8958,7 +8972,7 @@ index 0000000..19cbb59
 +    this->bubble = new brls::Box(brls::Axis::ROW);
 +    this->bubble->setPositionType(brls::PositionType::ABSOLUTE);
 +    this->bubble->setPositionRight(44);
-+    this->bubble->setPositionBottom(200);  // clear of the controls
++    this->bubble->setPositionBottom(226);  // clear of the controls
 +    this->bubble->setAlignItems(brls::AlignItems::CENTER);
 +    this->bubble->setPadding(14, 26, 14, 26);
 +    this->bubble->setCornerRadius(12);
@@ -9005,7 +9019,7 @@ index 0000000..19cbb59
 +    // Subtitles step up while the controls are there.
 +    if (this->video->controlsShown() != this->raised && isOnTop(this)) {
 +        this->raised = !this->raised;
-+        subtitle_style::raise(this->raised ? 170 : 0);
++        subtitle_style::raise(this->raised ? 200 : 0);
 +    }
 +    brls::Box::draw(vg, x, y, width, height, style, ctx);
 +}
@@ -9028,6 +9042,14 @@ index 0000000..19cbb59
 +    auto& mpv = MPVCore::instance();
 +    double now = mpv.playback_time, total = mpv.duration;
 +    if (total < 60) return;
++    // Going back, or in again from outside, is a new time: the button returns
++    // with its full time.
++    bool back = now < this->lastNow - 2;
++    this->lastNow = now;
++    if (back) this->setOffer(NONE, "");
++    for (size_t i = 0; i < this->intervals.size(); i++)
++        if (back || now < this->intervals[i].start || now > this->intervals[i].end) this->handled.erase(i);
++    if (now < total - CREDITS_SECONDS) this->nextHandled = false;
 +    if (this->offer != NONE && (now > this->offerUntil || now < this->offerFrom - 2))
 +        this->setOffer(NONE, "");
 +    bool canNext = this->host.list->hasNext();
@@ -9047,7 +9069,8 @@ index 0000000..19cbb59
 +            continue;
 +        }
 +        this->skipTo = std::min(in.end, total - 1);
-+        if (UiPrefs::instance().skipOpening == 1 && !ending) {
++        if (UiPrefs::instance().skipOpening == 1 && !ending && this->skipped.insert(i).second) {
++            // By itself only once: who goes back to it wants to see it.
 +            mpv.seek((int64_t)this->skipTo);
 +            brls::Application::notify(in.kind == anime_info::Interval::RECAP ? tr("Recap skipped", "Resumo saltado")
 +                                                                             : tr("Opening skipped", "Abertura saltada"));
@@ -9098,6 +9121,23 @@ index 0000000..19cbb59
 +    };
 +    bool many = this->hasEpisodes();
 +    show("player/episodes", many);
++    // What each button does, on the last line.
++    bool keys = UiPrefs::instance().strip;
++    show("player/keys", keys);
++    if (keys) {
++        int jump = UiPrefs::instance().skipSeconds;
++        std::vector<std::pair<brls::ControllerButton, std::string>> list = {
++            {brls::BUTTON_X, tr("Subtitles on/off", "Ligar/desligar legendas")},
++            {brls::BUTTON_Y, many ? tr("Episodes", "Episódios") : tr("Sources", "Fontes")},
++            {brls::BUTTON_START, tr("Settings", "Definições")},
++            {brls::BUTTON_LT, fmt::format("−{} s", jump)},
++            {brls::BUTTON_RT, fmt::format("+{} s", jump)},
++            {brls::BUTTON_BACK, tr("Technical info", "Info técnica")},
++            {brls::BUTTON_B, tr("Leave", "Sair")}};
++        std::string line;
++        for (auto& k : list) line += (line.empty() ? "" : "      ") + brls::Hint::getKeyIcon(k.first) + "  " + k.second;
++        ((brls::Label*)this->video->getView("player/keys"))->setText(line);
++    }
 +    show("player/prev", many && this->host.list->index > 0);
 +    show("player/next", many && this->host.list->hasNext());
 +    // Started from Continue Watching, the title says only the series.
@@ -9152,15 +9192,16 @@ index 0000000..19cbb59
 +}
 diff --git a/app/src/activity/stremio_player_menu.cpp b/app/src/activity/stremio_player_menu.cpp
 new file mode 100644
-index 0000000..2a0bada
+index 0000000..be822bc
 --- /dev/null
 +++ b/app/src/activity/stremio_player_menu.cpp
-@@ -0,0 +1,570 @@
+@@ -0,0 +1,704 @@
 +/*
 +    Settings of the player -- implementation.
 +*/
 +#include "activity/stremio_player_menu.hpp"
 +#include "utils/config.hpp"
++#include "utils/image.hpp"
 +#include "utils/languages.hpp"
 +#include "utils/subtitle_style.hpp"
 +#include "utils/ui_prefs.hpp"
@@ -9168,6 +9209,7 @@ index 0000000..2a0bada
 +#include "view/stremio_theme.hpp"
 +#include "view/ui_options.hpp"
 +
++#include <borealis/views/hint.hpp>
 +#include <cmath>
 +
 +using namespace stremio_theme;
@@ -9217,6 +9259,91 @@ index 0000000..2a0bada
 +    to->addView(row);
 +    return row;
 +}
++
++// An episode with its picture and what it is about.
++class EpisodeRow : public RecyclingGridItem {
++public:
++    EpisodeRow() {
++        this->setFocusable(true);
++        this->setAxis(brls::Axis::ROW);
++        this->setAlignItems(brls::AlignItems::CENTER);
++        this->setPadding(8, 16, 8, 8);
++        this->setCornerRadius(10);
++        this->setHighlightCornerRadius(10);
++        this->setHideHighlightBackground(true);
++        this->picture = new brls::Image();
++        this->picture->setDimensions(156, 88);
++        this->picture->setCornerRadius(8);
++        this->picture->setScalingType(brls::ImageScalingType::FILL);
++        this->addView(this->picture);
++        auto* text = new brls::Box(brls::Axis::COLUMN);
++        text->setMarginLeft(16);
++        text->setWidth(716);
++        this->addView(text);
++        for (auto** label : {&this->name, &this->state, &this->about}) {
++            *label = new brls::Label();
++            (*label)->setWidth(716);
++            text->addView(*label);
++        }
++        this->name->setFontSize(20);
++        this->name->setSingleLine(true);
++        this->state->setFontSize(15);
++        this->state->setSingleLine(true);
++        this->state->setTextColor(ACCENT_HI);
++        this->state->setMarginTop(3);
++        this->about->setFontSize(15);
++        this->about->setTextColor(TEXT_DIM);
++        this->about->setIsWrapping(true);
++        this->about->setMarginTop(4);
++    }
++    ~EpisodeRow() override { Image::cancel(this->picture); }
++    void prepareForReuse() override { this->picture->setImageFromRes("img/video-card-bg.png"); }
++    void cacheForReuse() override { Image::cancel(this->picture); }
++
++    brls::Image* picture = nullptr;
++    brls::Label *name = nullptr, *state = nullptr, *about = nullptr;
++};
++
++class EpisodeRows : public RecyclingGridDataSource {
++public:
++    EpisodeRows(std::shared_ptr<EpisodeList> list, std::function<void(size_t)> play)
++        : list(std::move(list)), episodes(this->list->episodes), play(std::move(play)) {}
++    size_t getItemCount() override { return this->episodes->size(); }
++    float heightForRow(brls::View* recycler, size_t index) override { return 104; }
++    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
++        auto* cell = dynamic_cast<EpisodeRow*>(recycler->dequeueReusableCell("Episode"));
++        auto& v = this->episodes->at(index);
++        auto& tracker = ResumeTracker::instance();
++        bool here = index == this->list->index, seen = tracker.isWatched(v.id);
++        cell->name->setText((here ? "▶  " : "") + fmt::format("S{}E{}", v.season, v.episode) + (v.name.empty() ? "" : " · " + v.name));
++        cell->name->setTextColor(seen && !here ? TEXT_DIM : TEXT);
++        std::string date = v.released.size() >= 10 ? v.released.substr(0, 10) : "";
++        cell->state->setText(join({here ? tr("playing", "a dar") : seen ? tr("watched", "visto") : "", date}));
++        std::string about = v.overview;
++        std::replace(about.begin(), about.end(), '\n', ' ');
++        cell->about->setText(clamp(about, 170));
++        cell->about->setVisibility(about.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
++        cell->setBackgroundColor(here ? nvgRGBA(123, 91, 245, 120) : SURFACE);
++        bool hide = UiPrefs::instance().hideSpoilers && !here && !seen && tracker.progressOf(v.id) <= 0;
++        const std::string& art = this->list->background;
++        std::string url = v.thumbnail.empty() ? art : hide ? v.thumbnail + Image::BLURRED : v.thumbnail;
++        if (!url.empty()) Image::with(cell->picture, url, art);
++        return cell;
++    }
++    void onItemSelected(brls::Box* recycler, size_t index) override {
++        auto act = this->play;
++        bool here = index == this->list->index;
++        brls::Application::popActivity(brls::TransitionAnimation::NONE, [act, index, here]() {
++            if (!here) act(index);
++        });
++    }
++    void clearData() override {}
++
++private:
++    std::shared_ptr<EpisodeList> list;
++    std::shared_ptr<std::vector<stremio::Video>> episodes;
++    std::function<void(size_t)> play;
++};
 +
 +brls::Box* scrolling(brls::Box* to) {
 +    auto* scroll = new brls::ScrollingFrame();
@@ -9299,23 +9426,12 @@ index 0000000..2a0bada
 +    };
 +    this->registerAction(tr("Previous", "Anterior"), brls::BUTTON_LB, step(-1));
 +    this->registerAction(tr("Next", "Seguinte"), brls::BUTTON_RB, step(1));
-+    this->registerAction(tr("Favourite source", "Fonte favorita"), brls::BUTTON_X, [this](brls::View*) {
-+        auto* cell = dynamic_cast<RecyclingGridItem*>(brls::Application::getCurrentFocus());
-+        if (this->page != SOURCES || !cell || cell->getIndex() >= this->host.streams.size()) return true;
-+        size_t i = cell->getIndex();
-+        bool on = !StreamPicker::isFavourite(this->host.streams[i], this->host.videoId);
-+        StreamPicker::setFavourite(this->host.streams[i], this->host.videoId, on);
-+        brls::Application::notify(on ? tr("Used from now on in this title", "Usada a partir de agora neste título")
-+                                     : tr("No longer the favourite", "Deixou de ser a favorita"));
-+        later(this, [this, i]() { this->showSources(i); });
-+        return true;
-+    }, true);
-+
-+    bool direct = page >= 0;  // opened on purpose at one: start inside it
++    this->direct = page >= 0;  // opened on purpose at one: start inside it
 +    if (page < 0) page = last;
 +    if (page == EPISODES && !many) page = SOURCES;
 +    this->show(page);
 +    this->focusSub = brls::Application::getGlobalFocusChangeEvent()->subscribe([this](brls::View* view) {
++        if (this->opening) return;
 +        for (int i = 0; i < PAGES; i++)
 +            if (view == this->menu[i]) return this->show(i);
 +        for (auto& l : this->languages)
@@ -9324,13 +9440,68 @@ index 0000000..2a0bada
 +    this->sub = subtitles::changed()->subscribe([this]() {
 +        if (this->page == SUBTITLES) this->reloadSubtitles(0);
 +    });
-+    later(this, [this, page, direct]() {
-+        brls::View* inside = direct ? this->body->getDefaultFocus() : nullptr;
-+        if (direct && page == SUBTITLES)
-+            for (auto& l : this->languages)
-+                if (l.first == (this->isOff ? "off" : this->lang)) inside = l.second;
-+        brls::Application::giveFocus(inside ? inside : this->menu[page]);
++    later(this, [this]() {
++        brls::View* at = this->getDefaultFocus();
++        this->opening = false;
++        brls::Application::giveFocus(at);
 +    });
++}
++
++// Where the cursor starts: the page asked for, not the first of the list.
++brls::View* PlayerMenu::getDefaultFocus() {
++    if (!this->opening || this->page < 0) return brls::Box::getDefaultFocus();
++    brls::View* inside = this->direct ? this->body->getDefaultFocus() : nullptr;
++    if (this->direct && this->page == SUBTITLES)
++        for (auto& l : this->languages)
++            if (l.first == (this->isOff ? "off" : this->lang)) inside = l.second;
++    return inside ? inside : this->menu[this->page];
++}
++
++void PlayerMenu::favourite() {
++    auto said = [](bool on) {
++        brls::Application::notify(on ? tr("Favourite: used in every episode of this title", "Favorita: usada em todos os episódios deste título")
++                                     : tr("No longer the favourite", "Deixou de ser a favorita"));
++    };
++    brls::View* focus = brls::Application::getCurrentFocus();
++    if (this->page == SOURCES) {
++        // Outside the list, it is about the one that is playing.
++        auto* cell = dynamic_cast<RecyclingGridItem*>(focus);
++        size_t i = cell ? cell->getIndex() : this->host.playing;
++        if (i >= this->host.streams.size()) return;
++        bool on = !StreamPicker::isFavourite(this->host.streams[i], this->host.videoId);
++        StreamPicker::setFavourite(this->host.streams[i], this->host.videoId, on);
++        said(on);
++        bool inside = cell != nullptr;
++        later(this, [this, i, inside]() {
++            if (this->page != SOURCES) return;
++            this->showSources(i, inside);
++        });
++    } else if (this->page == SUBTITLES) {
++        const subtitles::Track* t = nullptr;
++        for (auto& o : this->list)
++            if (o.selected && !this->isOff) t = &o;
++        for (auto& v : this->versions)
++            if (v.second == focus) t = &this->list[v.first];
++        if (!t) return brls::Application::notify(tr("Choose some subtitles first", "Escolhe primeiro umas legendas"));
++        bool on = !subtitles::isFavourite(*t);
++        subtitles::setFavourite(*t, on);
++        said(on);
++        if (!on || t->selected) return this->reloadSubtitles(0);
++        subtitles::select(*t);  // and in this one as well
++        this->isOff = false;
++        this->reloadSubtitles(600);
++    }
++}
++
++void PlayerMenu::tip(brls::Box* to, const std::string& text) {
++    auto* l = new brls::Label();
++    l->setText(text);
++    l->setFontSize(16);
++    l->setTextColor(TEXT_DIM);
++    l->setSingleLine(true);
++    l->setMarginLeft(8);
++    l->setMarginBottom(8);
++    to->addView(l);
 +}
 +
 +PlayerMenu::~PlayerMenu() {
@@ -9354,6 +9525,10 @@ index 0000000..2a0bada
 +    if (this->page == LOOK || page == LOOK) lift(page == LOOK);
 +    this->page = last = page;
 +    for (int i = 0; i < PAGES; i++) this->menu[i]->setBackgroundColor(i == page ? ACCENT : nvgRGBA(0, 0, 0, 0));
++    this->registerAction(tr("Favourite", "Favorita"), brls::BUTTON_X, [this](brls::View*) {
++        this->favourite();
++        return true;
++    }, page != SOURCES && page != SUBTITLES);
 +    this->recycler = nullptr;
 +    this->languages.clear();
 +    this->versions.clear();
@@ -9427,25 +9602,22 @@ index 0000000..2a0bada
 +
 +void PlayerMenu::showEpisodes() {
 +    this->recycler = makePanelList(912);
++    this->recycler->registerCell("Episode", []() -> RecyclingGridItem* { return new EpisodeRow(); });
 +    this->body->addView(this->recycler);
-+    std::vector<PanelRow> rows;
-+    auto& tracker = ResumeTracker::instance();
 +    size_t at = this->host.list->index;
-+    for (size_t i = 0; i < this->host.list->episodes->size(); i++) {
-+        auto& v = this->host.list->episodes->at(i);
-+        bool seen = tracker.isWatched(v.id);
-+        std::string date = v.released.size() >= 10 ? v.released.substr(0, 10) : "";
-+        rows.push_back({fmt::format("S{}E{}", v.season, v.episode) + (v.name.empty() ? "" : " · " + v.name),
-+            join({seen ? tr("watched", "visto") : "", date}), i == at, seen});
-+    }
-+    fillPanelList(this->recycler, std::move(rows), at, this->host.playEpisode);
++    this->recycler->setDataSource(new EpisodeRows(this->host.list, this->host.playEpisode));
++    this->recycler->setDefaultCellFocus(at);
++    this->recycler->selectRowAt(at, false);
 +}
 +
-+void PlayerMenu::showSources(size_t focus) {
++void PlayerMenu::showSources(size_t focus, bool enter) {
 +    bool again = this->recycler != nullptr;
 +    if (!again) {
 +        this->recycler = makePanelList(912);
-+        this->body->addView(this->recycler);
++        auto* c = this->column("", 912);
++        c->setMarginRight(0);
++        this->tip(c, brls::Hint::getKeyIcon(brls::BUTTON_X) + tr("  Favourite: used in every episode of this title", "  Favorita: usada em todos os episódios deste título"));
++        c->addView(this->recycler);
 +    } else {
 +        brls::Application::giveFocus(this->menu[SOURCES]);
 +    }
@@ -9461,7 +9633,7 @@ index 0000000..2a0bada
 +            flat(s.description.empty() ? s.title : s.description), i == this->host.playing, false});
 +    }
 +    fillPanelList(this->recycler, std::move(rows), focus, this->host.playStream);
-+    if (again)
++    if (again && enter)
 +        later(this, [this]() {
 +            if (this->page == SOURCES) brls::Application::giveFocus(this->recycler);
 +        });
@@ -9478,6 +9650,7 @@ index 0000000..2a0bada
 +    this->note->setMarginLeft(8);
 +    this->note->setMarginBottom(6);
 +    right->addView(this->note);
++    this->tip(right, brls::Hint::getKeyIcon(brls::BUTTON_X) + tr("  Favourite: used in every episode of this title", "  Favorita: usada em todos os episódios deste título"));
 +    this->versionBox = scrolling(right);
 +    this->list = subtitles::tracks();
 +    this->lang.clear();
@@ -9527,6 +9700,7 @@ index 0000000..2a0bada
 +        if (t.lang != lang) continue;
 +        number++;
 +        std::string name = t.name.empty() ? tr("Version ", "Versão ") + std::to_string(number) : t.name;
++        if (subtitles::isFavourite(t)) name = "★ " + name;
 +        this->versions.push_back({i, line(this->versionBox, name, t.origin, 596, [this, i]() {
 +            if (i >= this->list.size()) return;
 +            subtitles::select(this->list[i]);
@@ -17875,14 +18049,15 @@ index 0000000..1aa8db4
 +}  // namespace stats
 diff --git a/app/src/utils/subtitles.cpp b/app/src/utils/subtitles.cpp
 new file mode 100644
-index 0000000..4940890
+index 0000000..7887583
 --- /dev/null
 +++ b/app/src/utils/subtitles.cpp
-@@ -0,0 +1,233 @@
+@@ -0,0 +1,310 @@
 +/*
 +    Subtitles for what is playing -- implementation.
 +*/
 +#include "utils/subtitles.hpp"
++#include "api/accounts.hpp"
 +#include "utils/languages.hpp"
 +#include "utils/thread.hpp"
 +#include "utils/ui_prefs.hpp"
@@ -17903,6 +18078,7 @@ index 0000000..4940890
 +std::string release;       // text of the source, to find the subtitles made for it
 +bool ready = false, open = false, settled = false;
 +int ticket = 0, pending = 0;
++std::string title;         // the series or film, for its favourite
 +brls::VoidEvent changedEvent;
 +
 +// How early a language comes in the user's preference; npos = not at all.
@@ -17953,10 +18129,78 @@ index 0000000..4940890
 +    MPVCore::instance().command("sub-add", url.c_str(), "select", title.c_str(), lang.c_str());
 +}
 +
++// ---- The favourite -----------------------------------------------------------
++// Another episode has other files: what stays the same is the language, where
++// they come from, the name without its numbers, and the group that made them.
++
++struct Mark {
++    std::string lang, place, name, group;
++};
++
++Mark markOf(const Track& t) {
++    Mark m;
++    m.lang = t.lang;
++    m.place = t.url.empty() && t.id > 0 ? "file" : "site";
++    bool number = false;
++    for (char c : t.name) {
++        bool digit = std::isdigit((unsigned char)c);
++        if (digit && number) continue;
++        number = digit;
++        m.name += digit ? '#' : c == '\n' ? ' ' : (char)std::tolower((unsigned char)c);
++    }
++    size_t from = t.name.find('['), to = t.name.find(']', from == std::string::npos ? 0 : from);
++    if (from == 0 && to != std::string::npos) m.group = t.name.substr(1, to - 1);
++    return m;
++}
++
++std::string pack(const Mark& m) { return m.lang + "\n" + m.place + "\n" + m.group + "\n" + m.name; }
++
++// 0 = nothing like it, 4 = the same.
++int alike(const Track& t, const std::string& favourite) {
++    std::vector<std::string> f;
++    std::string rest = favourite;
++    for (size_t end; f.size() < 3 && (end = rest.find('\n')) != std::string::npos; rest = rest.substr(end + 1))
++        f.push_back(rest.substr(0, end));
++    if (f.size() < 3) return 0;
++    Mark m = markOf(t);
++    if (m.lang != f[0]) return 0;
++    if (m.place == f[1] && m.name == rest) return 4;
++    if (!m.group.empty() && m.group == f[2]) return 3;
++    return m.place == f[1] ? 2 : 1;
++}
++
++void turnOn(const Track& t) {
++    settled = true;
++    if (t.id > 0)
++        MPVCore::instance().command("set", "sid", std::to_string(t.id).c_str());
++    else
++        fetchChosen(t.url, t.name.empty() ? t.origin : t.name, t.lang);
++}
++
++// True when the title has a favourite and it is dealt with, or worth waiting for.
++bool settleFavourite() {
++    auto& all = UiPrefs::instance().favouriteSubs;
++    auto it = all.find(title);
++    if (it == all.end()) return false;
++    Track best;
++    int most = 0;
++    for (auto& t : tracks()) {
++        int n = alike(t, it->second);
++        if (n > most) most = n, best = t;
++    }
++    if (most < 4 && pending > 0) return true;
++    if (most == 0) return false;
++    if (best.selected)
++        settled = true;
++    else
++        turnOn(best);
++    return true;
++}
++
 +// A track of the file in the preferred language wins; without one, the best
 +// remote one in a preferred language is switched on.
 +void settle() {
-+    if (!open || settled || UiPrefs::instance().subtitles == "off") return;
++    if (!open || settled || settleFavourite() || UiPrefs::instance().subtitles == "off") return;
 +    auto& mpv = MPVCore::instance();
 +    size_t have = rank(languages::canonical(mpv.getString("current-tracks/sub/lang")));
 +    if (have == 1) {  // the very first choice
@@ -18016,6 +18260,7 @@ index 0000000..4940890
 +    pending = 0;
 +    remote.clear();
 +    open = settled = false;
++    title = accounts::titleOf(id);
 +    release = stream.name + " " + stream.title + " " + stream.description;
 +    MPVCore::instance().command("set", "sub-delay", "0");
 +    add(stream.subtitles, tr("With the source", "Da fonte"));
@@ -18064,17 +18309,27 @@ index 0000000..4940890
 +}
 +
 +void select(const Track& t) {
-+    settled = true;
-+    auto& mpv = MPVCore::instance();
-+    if (t.id > 0)
-+        mpv.command("set", "sid", std::to_string(t.id).c_str());
-+    else
-+        fetchChosen(t.url, t.name.empty() ? t.origin : t.name, t.lang);
++    turnOn(t);
 +    auto& prefs = UiPrefs::instance();
 +    if (!t.lang.empty() && prefs.subtitles != t.lang && rank(t.lang) != 1) {
 +        prefs.subtitles = t.lang;
 +        prefs.save();
 +    }
++}
++
++bool isFavourite(const Track& t) {
++    auto& all = UiPrefs::instance().favouriteSubs;
++    auto it = all.find(title);
++    return it != all.end() && it->second == pack(markOf(t));
++}
++
++void setFavourite(const Track& t, bool on) {
++    auto& prefs = UiPrefs::instance();
++    if (on)
++        prefs.favouriteSubs[title] = pack(markOf(t));
++    else
++        prefs.favouriteSubs.erase(title);
++    prefs.save();
 +}
 +
 +void off() {
@@ -18100,11 +18355,7 @@ index 0000000..4940890
 +        for (auto& t : all)
 +            if (t.url == last.url && t.lang == last.lang && t.name == last.name) pick = &t;
 +    Track chosen = *pick;
-+    settled = true;
-+    if (chosen.id > 0)
-+        MPVCore::instance().command("set", "sid", std::to_string(chosen.id).c_str());
-+    else
-+        fetchChosen(chosen.url, chosen.name.empty() ? chosen.origin : chosen.name, chosen.lang);
++    turnOn(chosen);
 +    return languages::name(chosen.lang, false);
 +}
 +
@@ -45121,10 +45372,10 @@ index ab615bf..a1edebe 100644
              maxRows="6"
 diff --git a/resources/xml/view/stremio_player.xml b/resources/xml/view/stremio_player.xml
 new file mode 100644
-index 0000000..49e33f6
+index 0000000..c1509e3
 --- /dev/null
 +++ b/resources/xml/view/stremio_player.xml
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,293 @@
 +<brls:Box
 +    width="100%"
 +    height="100%"
@@ -45213,12 +45464,12 @@ index 0000000..49e33f6
 +    <brls:Box
 +        id="video/osd/bottom/box"
 +        width="100%"
-+        height="186"
++        height="214"
 +        axis="column"
 +        justifyContent="flexEnd"
 +        paddingLeft="40"
 +        paddingRight="40"
-+        paddingBottom="16"
++        paddingBottom="12"
 +        background="vertical_linear"
 +        backgroundStartColor="#00000000"
 +        backgroundEndColor="#000000E0">
@@ -45383,6 +45634,7 @@ index 0000000..49e33f6
 +                <brls:Label id="video/osd/setting/label" text="" fontSize="13" marginTop="6" textColor="#ACACC4" />
 +            </brls:Box>
 +        </brls:Box>
++        <brls:Label id="player/keys" height="28" marginTop="6" marginLeft="8" fontSize="19" singleLine="true" textColor="#ACACC4" />
 +        <brls:Box
 +            id="video/osd/hint/box"
 +            cornerRadius="10"
