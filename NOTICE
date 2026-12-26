@@ -1,0 +1,24 @@
+AuroraFin
+
+Changed version of StreamFinEX (https://github.com/Kirbosh/StreamFinEX),
+itself based on StreamFin (https://github.com/scamNscoot/StreamFin) and
+Switchfin (https://github.com/dragonflylee/switchfin). All are licensed under
+the Apache License 2.0; see LICENSE.
+
+Main changes from StreamFinEX 0.3.9:
+- several stream addons and catalog addons, told apart by their manifest
+- catalog rows, episodes and watch reporting for anime addons such as AniSync
+- new home, title, episode, stream, customize and addon screens
+- next episode, playback controls, Portuguese interface
+- Stremio and MyAnimeList accounts: shared progress, watched marks, library, lists
+- search by kind, one-press play, bottom strip, language preferences
+- server certificates are verified
+- usage reporting to Google Analytics removed; own icon
+
+Bundled:
+- app/src/utils/qrcodegen.cpp, app/include/utils/qrcodegen.hpp: QR Code
+  generator library by Project Nayuki, MIT License
+- resources/cacert.pem: Mozilla's root certificates, as packaged by certifi,
+  Mozilla Public License 2.0
+
+Not affiliated with Stremio, AniSync, MyAnimeList, AniList or Nintendo.
