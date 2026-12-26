@@ -16,6 +16,7 @@ A app não traz conteúdos: mostra e reproduz o que os teus addons devolvem.
    ```
 
    Se já tens `streamfin-addon.txt`, a app usa esse ficheiro.
+   Também podes saltar este passo e colar os links pelo telemóvel: na app, em **Addons**, carrega em Pelo telemóvel e lê o código. O que lá mudares fica nesse ficheiro.
 3. Abre a app pelo Homebrew Menu com **R** premido num jogo, não pelo Álbum.
 
 O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
@@ -41,13 +42,14 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 | Fontes | X | Mostrar as fontes escondidas |
 | Fontes | Y | Usar sempre nesta série, preferir o grupo ou nunca o usar |
 | Fontes | − | Descarregar essa fonte |
+| Descarregados | A / X | Pausar ou continuar / cancelar ou apagar |
 | Leitor | A | Pausar. Com o botão Saltar ou Próximo episódio no ecrã, faz isso |
 | Leitor | ← / → | Recuar ou avançar 10 s |
 | Leitor | ZL / ZR | Recuar ou avançar 85 s, a duração de uma abertura |
-| Leitor | X | Legendas: idioma, versão, atraso, tamanho e altura |
-| Leitor | Y | Episódios, fontes e opções, sem sair do vídeo. Nas fontes, X marca a favorita |
-| Leitor | ↑ ou ↓ | Mostrar os controlos |
-| Leitor | + | Áudio, legendas e imagem |
+| Leitor | X | Ligar ou desligar as legendas |
+| Leitor | Y | Episódios e fontes. Nas fontes, X marca a favorita |
+| Leitor | ↓ / ↑ | Mostrar os controlos, com o cursor nos botões / na barra |
+| Leitor | + | Definições: episódios, fontes, legendas, áudio, reprodução e imagem |
 
 ## Personalizar
 
@@ -57,12 +59,12 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 - **Leitor:** ver com um só toque, episódio seguinte automático, idioma do áudio e das legendas, salto de ZL/ZR, saltar abertura e o que o A faz em Continuar a ver.
 - **Legendas:** idioma, OpenSubtitles, tamanho, cor, posição e fundo.
 - **Fontes:** qualidade e tamanho preferidos, troca automática quando uma falha, grupos preferidos ou excluídos.
-- **Atualizações:** instala a versão nova que estiver em Releases, sem tirar o cartão.
+- **Atualizações:** instala a versão nova que estiver em Releases, sem tirar o cartão. O Registo de erros também está aqui.
 - **Cópia:** guarda as definições, o progresso e a biblioteca no cartão ou no telemóvel, e repõe-nos. As sessões e os links dos addons ficam de fora.
 
 ## Descobrir
 
-Em anime podes juntar até três géneros, um ano e uma ordem. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Os outros resultados vêm do MyAnimeList, através do Jikan; se o Jikan não responder, vêm do addon Anime Kitsu, que só filtra por um género. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
+Em anime podes juntar até três géneros, um ano, uma estação e uma ordem. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Com o MyAnimeList ligado em Contas, os outros resultados vêm diretamente de lá e ficam guardados durante um dia. Sem conta ligada vêm do Jikan, que é mais lento, e se ele não responder vêm do addon Anime Kitsu, que só filtra por um género; a app avisa quando isso acontece. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
 
 ## Descarregados e estatísticas
 
@@ -92,6 +94,14 @@ Ao acabar um anime, podes dar-lhe nota e ver as temporadas e filmes que o contin
 ## Se um anime não tiver fontes
 
 A app pergunta aos teus addons pelo número do Kitsu e, se não vier nada, pelo do IMDb. Se continuar vazio, os addons não têm esse episódio ou ele ainda não saiu.
+
+## Se a app fechar sozinha
+
+O erro fica guardado no cartão. Ao voltares a abrir a app, ela pergunta se o queres enviar e mostra um código para o copiares no telemóvel. O registo não leva links de addons, chaves nem sessões. Também está em Personalizar, Atualizações.
+
+## Quando aparecem os botões Saltar abertura e Próximo episódio
+
+A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim.
 
 ## Se nada carregar
 
