@@ -61,6 +61,12 @@ jobs:
       with:
         name: AuroraFin
         path: build/AuroraFin.nro
+    # Só serve para localizar no código um erro do "Registo de erros".
+    - uses: actions/upload-artifact@v4
+      with:
+        name: simbolos
+        path: build/AuroraFin.elf
+        if-no-files-found: ignore
 
   release:
     needs: build
