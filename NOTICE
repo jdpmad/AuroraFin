@@ -19,6 +19,7 @@ Main changes from StreamFinEX 0.3.9:
 - subtitles menu, change of source when one fails, screen after the last episode
 - player controls and settings by category, anime seasons, error log, addon links
   from the phone, home rows kept for the next start
+- seasons downloaded with their subtitles, list status and score, genres left out
 - server certificates are verified
 - usage reporting to Google Analytics removed; own icon
 
