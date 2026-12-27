@@ -85,11 +85,11 @@ As contas ligam-se em Definições, Contas.
 4. Carrega em Autorizar e aceita. O telemóvel diz que a página não abre: é normal. Copia o endereço dela.
 5. Volta à página anterior, cola o endereço e carrega em Concluir.
 
-Cada anime tem um botão com o seu estado na lista. Abre um painel com Watching, Plan to Watch, On Hold, Dropped e Completed, a nota e Tirar da lista. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
+Cada anime tem um botão com o seu estado na lista. Abre um painel com o Estado (Watching, Plan to Watch, On Hold, Dropped, Completed e Tirar da lista) e a Nota. Se ainda não estiver na lista, mostra logo os estados. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
 
-**Rever um anime.** Num anime completo, o mesmo painel tem Rever desde o início. Os episódios voltam a aparecer por ver, o MyAnimeList passa a mostrar que estás a rever, e o último episódio soma 1 ao contador. A nota e as datas ficam como estavam. Vezes revisto muda o contador à mão, e Parar de rever volta a completo sem contar. Se o título tiver várias temporadas, escolhe-a primeiro em Outra temporada.
+**Rever um anime.** Num anime completo, o mesmo painel tem Rever, com Rever desde o início. Os episódios voltam a aparecer por ver, o MyAnimeList passa a mostrar que estás a rever, e o último episódio soma 1 ao contador. A nota e as datas ficam como estavam. Vezes revisto muda o contador à mão, e Parar de rever volta a completo sem contar. Se o título tiver várias temporadas, escolhe-a primeiro em Temporada.
 
-**Ver sem registar.** Está no fim desse painel, no + de um poster e no leitor (Definições, Reprodução, Registar este título). O que vires desse título não vai para o MyAnimeList, o AniSync, o Stremio, Continuar a ver nem as estatísticas. A app guarda só o minuto em que paraste. A página mostra "sem registo" enquanto estiver ligado.
+**Ver sem contar.** Para ver partes sem mexer no que já tens. Carrega em Y na página de qualquer título; também está no + de um poster e no leitor (Definições, Reprodução). O que vires desse título não vai para o MyAnimeList, o AniSync, o Stremio, Continuar a ver nem as estatísticas. A app guarda só o minuto em que paraste. A página mostra "sem contar" até carregares em Y outra vez.
 
 O teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 

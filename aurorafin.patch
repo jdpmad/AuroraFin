@@ -482,7 +482,7 @@ index 88ec5b8..0000000
 -* fix: setting selection which required restart
 -* fix searies tab layout
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0894912..5f0d3ab 100644
+index 0894912..16fef24 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -51,12 +51,12 @@ message(STATUS "git commit ${GIT_TAG_SHORT} build ${VERSION_BUILD}")
@@ -495,7 +495,7 @@ index 0894912..5f0d3ab 100644
 -set(VERSION_MINOR "3")
 -set(VERSION_ALTER "9")
 +set(VERSION_MINOR "11")
-+set(VERSION_ALTER "0")
++set(VERSION_ALTER "1")
  set(PROJECT_TITLEID "010ff000ffff0003")
 -set(PROJECT_AUTHOR "Kirbosh")
 +set(PROJECT_AUTHOR "AuroraFin")
@@ -565,7 +565,7 @@ index 0000000..937541c
 +
 +Not affiliated with Stremio, AniSync, MyAnimeList, AniList or Nintendo.
 diff --git a/README.md b/README.md
-index 4514098..88f44ee 100644
+index 4514098..c625d49 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,186 +1,140 @@
@@ -828,11 +828,11 @@ index 4514098..88f44ee 100644
 +4. Carrega em Autorizar e aceita. O telemóvel diz que a página não abre: é normal. Copia o endereço dela.
 +5. Volta à página anterior, cola o endereço e carrega em Concluir.
 +
-+Cada anime tem um botão com o seu estado na lista. Abre um painel com Watching, Plan to Watch, On Hold, Dropped e Completed, a nota e Tirar da lista. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
++Cada anime tem um botão com o seu estado na lista. Abre um painel com o Estado (Watching, Plan to Watch, On Hold, Dropped, Completed e Tirar da lista) e a Nota. Se ainda não estiver na lista, mostra logo os estados. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
 +
-+**Rever um anime.** Num anime completo, o mesmo painel tem Rever desde o início. Os episódios voltam a aparecer por ver, o MyAnimeList passa a mostrar que estás a rever, e o último episódio soma 1 ao contador. A nota e as datas ficam como estavam. Vezes revisto muda o contador à mão, e Parar de rever volta a completo sem contar. Se o título tiver várias temporadas, escolhe-a primeiro em Outra temporada.
++**Rever um anime.** Num anime completo, o mesmo painel tem Rever, com Rever desde o início. Os episódios voltam a aparecer por ver, o MyAnimeList passa a mostrar que estás a rever, e o último episódio soma 1 ao contador. A nota e as datas ficam como estavam. Vezes revisto muda o contador à mão, e Parar de rever volta a completo sem contar. Se o título tiver várias temporadas, escolhe-a primeiro em Temporada.
 +
-+**Ver sem registar.** Está no fim desse painel, no + de um poster e no leitor (Definições, Reprodução, Registar este título). O que vires desse título não vai para o MyAnimeList, o AniSync, o Stremio, Continuar a ver nem as estatísticas. A app guarda só o minuto em que paraste. A página mostra "sem registo" enquanto estiver ligado.
++**Ver sem contar.** Para ver partes sem mexer no que já tens. Carrega em Y na página de qualquer título; também está no + de um poster e no leitor (Definições, Reprodução). O que vires desse título não vai para o MyAnimeList, o AniSync, o Stremio, Continuar a ver nem as estatísticas. A app guarda só o minuto em que paraste. A página mostra "sem contar" até carregares em Y outra vez.
 +
 +O teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 +
@@ -1125,10 +1125,10 @@ index b1c20a8..6e701a0 100644
  };
 diff --git a/app/include/activity/stremio_discover.hpp b/app/include/activity/stremio_discover.hpp
 new file mode 100644
-index 0000000..42933f7
+index 0000000..e5cdb4e
 --- /dev/null
 +++ b/app/include/activity/stremio_discover.hpp
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,60 @@
 +/*
 +    Discover
 +    Filters on top, posters on the left, and the title under the cursor on the
@@ -1157,6 +1157,7 @@ index 0000000..42933f7
 +    bool fixed = false;
 +    void setKind(catalog::Kind kind);
 +    void buildFilters();
++    void fillFilters();
 +    void addFilter(const std::vector<catalog::Choice>& choices, const std::string& chosen,
 +        std::function<void(const std::string&)> choose, const std::string& idle = "");
 +    void reload();
@@ -1425,10 +1426,10 @@ index 0000000..1b3ff3a
 +};
 diff --git a/app/include/activity/stremio_menu.hpp b/app/include/activity/stremio_menu.hpp
 new file mode 100644
-index 0000000..f7c07e9
+index 0000000..445144e
 --- /dev/null
 +++ b/app/include/activity/stremio_menu.hpp
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,18 @@
 +/*
 +    Quick menu of a poster: watch, open, lists and library without leaving the
 +    page one is on.
@@ -1439,6 +1440,9 @@ index 0000000..f7c07e9
 +#include "api/stremio.hpp"
 +
 +void openQuickMenu(const stremio::Meta& item);
++// Watching a title without anything taking note, on or off.
++std::string uncountedName(bool counted);
++void toggleUncounted(const std::string& id);
 +// Status and score of an anime on MyAnimeList. `changed` gets the new entry.
 +// `season`: which one this is, if the title has several; `otherSeason` lets the
 +// user choose another.
@@ -6018,10 +6022,10 @@ index 0000000..89d0ee8
 +    paintStrip(vg, this, x, y, width, height);
 +}
 diff --git a/app/src/activity/stremio_detail.cpp b/app/src/activity/stremio_detail.cpp
-index 4730edf..b190254 100644
+index 4730edf..0bec6bd 100644
 --- a/app/src/activity/stremio_detail.cpp
 +++ b/app/src/activity/stremio_detail.cpp
-@@ -1,372 +1,540 @@
+@@ -1,372 +1,559 @@
 -/*
 -    Stremio movie detail screen -- implementation.
 -
@@ -6097,8 +6101,9 @@ index 4730edf..b190254 100644
 -        });
 -        brls::sync([scroll]() { brls::Application::giveFocus(scroll); });
 +    Window() : brls::Box(brls::Axis::COLUMN) {
-+        this->setHighlightCornerRadius(10);
++        // No frame around the text: the bar at its side says it can be moved.
 +        this->setHideHighlightBackground(true);
++        this->setHideHighlightBorder(true);
 +        auto step = [this](int by) {
 +            return [this, by](brls::View*) {
 +                float most = std::max(0.0f, this->inside() - this->getHeight());
@@ -6139,6 +6144,12 @@ index 4730edf..b190254 100644
 +        nvgIntersectScissor(vg, x, y, width, height);
          brls::Box::draw(vg, x, y, width, height, style, ctx);
 +        nvgRestore(vg);
++        if (this->inside() <= height + 1 || !this->isFocusable()) return;
++        float tall = height * height / this->inside();
++        nvgBeginPath(vg);
++        nvgRoundedRect(vg, x + width + 10, y + this->offset / this->inside() * height, 4, tall, 2);
++        nvgFillColor(vg, brls::Application::getCurrentFocus() == this ? ACCENT_HI : TEXT_DIM);
++        nvgFill(vg);
      }
 -};
  
@@ -6315,6 +6326,13 @@ index 4730edf..b190254 100644
 +    this->window->setHeight(80);
 +    this->window->setShrink(0);
 +    this->window->addView(this->labelDesc);
++    this->window->registerClickAction([this](brls::View*) {
++        if (this->expanded) {
++            brls::Application::giveFocus(this->btnMore);
++            this->toggleText();
++        }
++        return true;
++    });
 +
 +    this->btnMore = makeButton(tr("Read more", "Ler mais"), false, [this]() { this->toggleText(); }, &this->lblMore);
      this->btnMore->setVisibility(brls::Visibility::GONE);
@@ -6333,6 +6351,11 @@ index 4730edf..b190254 100644
 -            brls::TransitionAnimation::NONE);
 -        return true;
 +            new brls::Activity(new StremioDiscover(catalog::like(this->anime), this->item.name)), stremio_theme::transition());
++    });
++    this->btnLike->setVisibility(brls::Visibility::GONE);
++    low->addView(this->btnLike);
++    this->btnOrder = makeButton(tr("Order to watch", "Ordem para ver"), false, [this]() {
++        brls::Application::pushActivity(new brls::Activity(new StremioOrder(this->anime, this->item.name)), stremio_theme::transition());
      });
 -    this->btnMore->addGestureRecognizer(new brls::TapGestureRecognizer(this->btnMore));
 -    info->addView(this->btnMore);
@@ -6348,11 +6371,6 @@ index 4730edf..b190254 100644
 -    this->labelCast = new brls::Label();
 -    this->labelCast->setFontSize(21);
 -    this->labelCast->setTextColor(COL_DIM);
-+    this->btnLike->setVisibility(brls::Visibility::GONE);
-+    low->addView(this->btnLike);
-+    this->btnOrder = makeButton(tr("Order to watch", "Ordem para ver"), false, [this]() {
-+        brls::Application::pushActivity(new brls::Activity(new StremioOrder(this->anime, this->item.name)), stremio_theme::transition());
-+    });
 +    this->btnOrder->setVisibility(brls::Visibility::GONE);
 +    low->addView(this->btnOrder);
 +    low->addView(this->btnLibrary);
@@ -6397,6 +6415,10 @@ index 4730edf..b190254 100644
 -        brls::Application::notify(nowFav ? "Added to Library" : "Removed from Library");
 +    this->registerAction(tr("Library", "Biblioteca"), brls::BUTTON_X, [this](brls::View*) {
 +        this->toggleLibrary();
++        return true;
++    });
++    this->registerAction(uncountedName(true), brls::BUTTON_Y, [this](brls::View*) {
++        if (!this->loading) toggleUncounted(this->playedAs());
 +        return true;
 +    });
 +    this->registerAction(tr("Choose source", "Escolher fonte"), brls::BUTTON_START, [this](brls::View*) {
@@ -6636,9 +6658,7 @@ index 4730edf..b190254 100644
 +            if (e.status == "completed" && ResumeTracker::instance().isAgain(this->anime)) {
 +                this->plan.rewatching = true;
 +                this->plan.watched = this->seenAgain(e.rewatching ? e.watched : 0);
-             }
--            ResumeEntry key{usedType, this->item.id, this->item.name, this->item.poster};
--            brls::Application::pushActivity(new brls::Activity(new StreamPicker(name, r.streams, key)));
++            }
 +            // Seen on another device, or marked by hand on the site.
 +            if (this->isSeries()) {
 +                ResumeTracker::Batch batch;
@@ -6648,7 +6668,9 @@ index 4730edf..b190254 100644
 +                }
 +                if (!this->episodes.episodes->empty())
 +                    catch_up::check(accounts::titleOf(this->episodes.episodes->front().id), accounts::unixTime(e.changed));
-+            }
+             }
+-            ResumeEntry key{usedType, this->item.id, this->item.name, this->item.poster};
+-            brls::Application::pushActivity(new brls::Activity(new StreamPicker(name, r.streams, key)));
 +            this->updatePlan();
          },
          [ASYNC_TOKEN](const std::string& e) {
@@ -6730,8 +6752,9 @@ index 4730edf..b190254 100644
 +
 +void StremioDetail::showFacts() {
 +    std::string again = this->planKnown && this->plan.times > 0 ? tr("rewatched ", "revisto ") + fmt::format("{}x", this->plan.times) : "";
-+    this->labelMeta->setText(join({this->facts, again,
-+        ResumeTracker::instance().tracks(this->playedAs()) ? "" : tr("not tracked", "sem registo")}));
++    bool counted = ResumeTracker::instance().tracks(this->playedAs());
++    this->labelMeta->setText(join({this->facts, again, counted ? "" : tr("not counting", "sem contar")}));
++    this->updateActionHint(brls::BUTTON_Y, uncountedName(counted));
 +}
 +
 +// Every anime the title is made of, in order, and what to call it: "T3", or
@@ -6857,10 +6880,10 @@ index 4730edf..b190254 100644
 +}
 diff --git a/app/src/activity/stremio_discover.cpp b/app/src/activity/stremio_discover.cpp
 new file mode 100644
-index 0000000..d111824
+index 0000000..27d2929
 --- /dev/null
 +++ b/app/src/activity/stremio_discover.cpp
-@@ -0,0 +1,441 @@
+@@ -0,0 +1,452 @@
 +/*
 +    Discover -- implementation.
 +*/
@@ -7123,8 +7146,19 @@ index 0000000..d111824
 +}  // namespace
 +
 +void StremioDiscover::buildFilters() {
-+    if (isInside(brls::Application::getCurrentFocus(), this->filters)) brls::Application::giveFocus(this);
++    // The cursor stays on the filter it was on.
++    int at = -1;
++    auto& old = this->filters->getChildren();
++    for (size_t i = 0; i < old.size(); i++)
++        if (isInside(brls::Application::getCurrentFocus(), old[i])) at = (int)i;
++    if (at >= 0) brls::Application::giveFocus(this);
 +    this->filters->setLastFocusedView(nullptr);
++    this->fillFilters();
++    auto& now = this->filters->getChildren();
++    if (at >= 0 && !now.empty()) brls::Application::giveFocus(now[std::min((size_t)at, now.size() - 1)]);
++}
++
++void StremioDiscover::fillFilters() {
 +    this->filters->clearViews(true);
 +    auto& q = this->query;
 +    if (q.kind == catalog::LISTS) {
@@ -9346,10 +9380,10 @@ index 0000000..e7fd52e
 +}
 diff --git a/app/src/activity/stremio_menu.cpp b/app/src/activity/stremio_menu.cpp
 new file mode 100644
-index 0000000..dad6c53
+index 0000000..694be45
 --- /dev/null
 +++ b/app/src/activity/stremio_menu.cpp
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,398 @@
 +/*
 +    Quick menu of a poster -- implementation.
 +*/
@@ -9409,16 +9443,8 @@ index 0000000..dad6c53
 +
 +PanelRow trackRow(const std::string& id) {
 +    bool on = ResumeTracker::instance().tracks(accounts::titleOf(id));
-+    return {on ? tr("Watch without tracking", "Ver sem registar") : tr("Track it again", "Voltar a registar"),
-+        on ? tr("Nothing changes on MyAnimeList or Stremio", "Nada muda no MyAnimeList nem no Stremio")
-+           : tr("What you watch of it counts again", "O que vires volta a contar")};
-+}
-+
-+void toggleTracks(const std::string& id) {
-+    std::string title = accounts::titleOf(id);
-+    bool on = !ResumeTracker::instance().tracks(title);
-+    ResumeTracker::instance().setTracks(title, on);
-+    brls::Application::notify(on ? tr("Tracked again", "Volta a ser registado") : tr("Nothing you watch of it is tracked", "Nada do que vires fica registado"));
++    return {uncountedName(on), on ? tr("Nothing changes on MyAnimeList or Stremio", "Nada muda no MyAnimeList nem no Stremio")
++                                  : tr("What you watch of it counts again", "O que vires volta a contar")};
 +}
 +
 +class MalPanel : public SidePanel {
@@ -9426,87 +9452,137 @@ index 0000000..dad6c53
 +    MalPanel(const std::string& anime, const stremio::Meta& item, const accounts::mal::Entry& entry,
 +        std::function<void(accounts::mal::Entry)> changed, const std::string& season, std::function<void()> otherSeason)
 +        : anime(anime), season(season), item(item), entry(entry), changed(std::move(changed)), otherSeason(std::move(otherSeason)) {
-+        auto* title = new brls::Label();
-+        title->setText("MyAnimeList  ·  " + clamp(item.name, 40));
-+        title->setFontSize(22);
-+        title->setTextColor(TEXT);
-+        title->setIsWrapping(true);
-+        title->setWidth(460);
-+        this->head->addView(title);
-+        this->show(entry.status.empty() ? 1 : 0);
++        this->title = new brls::Label();
++        this->title->setFontSize(22);
++        this->title->setTextColor(TEXT);
++        this->title->setIsWrapping(true);
++        this->title->setWidth(460);
++        this->head->addView(this->title);
++        this->registerAction(tr("Back", "Voltar"), brls::BUTTON_B, [this](brls::View*) {
++            if (this->page == HOME || this->entry.status.empty())
++                close();
++            else
++                this->show(HOME, this->page == STATUS ? 0 : 2);
++            return true;
++        });
++        // Not on the list: what one wants is to put it there.
++        entry.status.empty() ? this->show(STATUS, 1) : this->show(HOME, 0);
 +    }
 +
 +private:
-+    void show(size_t focus) {
-+        static const std::pair<const char*, const char*> all[] = {{"watching", "Watching"}, {"plan_to_watch", "Plan to Watch"},
-+            {"on_hold", "On Hold"}, {"dropped", "Dropped"}, {"completed", "Completed"}};
-+        std::vector<PanelRow> rows;
-+        std::vector<std::function<void()>> acts;
++    enum Page { HOME, STATUS, AGAIN };
++    std::vector<PanelRow> rows;
++    std::vector<std::function<void()>> acts;
++
++    // A row with a value keeps the panel open.
++    void add(const std::string& name, const std::string& detail, const std::string& value, std::function<void()> act) {
++        this->rows.push_back({name, detail, false, false, value});
++        this->acts.push_back(std::move(act));
++    }
++
++    void show(Page page, size_t focus) {
++        this->page = page;
++        this->rows.clear();
++        this->acts.clear();
++        this->title->setText(page == STATUS && !this->entry.status.empty() ? tr("Status", "Estado")
++            : page == AGAIN                                               ? tr("Rewatch", "Rever")
++                                                                          : "MyAnimeList  ·  " + clamp(this->item.name, 40));
++        if (page == HOME) this->home();
++        if (page == STATUS) this->statuses();
++        if (page == AGAIN) this->again();
++        this->fill(std::move(this->rows), focus, [acts = this->acts](size_t i) { acts[i](); });
++    }
++
++    static const std::vector<std::pair<std::string, std::string>>& names() {
++        static const std::vector<std::pair<std::string, std::string>> all = {{"watching", "Watching"},
++            {"plan_to_watch", "Plan to Watch"}, {"on_hold", "On Hold"}, {"dropped", "Dropped"}, {"completed", "Completed"}};
++        return all;
++    }
++
++    std::string seen() const {
++        return fmt::format("{}/{}", this->entry.watched, this->entry.total > 0 ? std::to_string(this->entry.total) : "?");
++    }
++
++    void home() {
++        std::string status;
++        for (auto& s : names())
++            if (s.first == this->entry.status) status = s.second;
++        this->add(tr("Status", "Estado"), this->seen() + tr(" episodes", " episódios"), status, [this]() {
++            size_t at = 0;
++            while (at + 1 < names().size() && names()[at].first != this->entry.status) at++;
++            this->show(STATUS, at);
++        });
++        this->add(tr("Score", "Nota"), "", this->entry.score > 0 ? std::to_string(this->entry.score) : tr("None", "Sem nota"),
++            [this]() { this->rate(); });
++        if (this->entry.status == "completed")
++            this->add(tr("Rewatch", "Rever"),
++                this->entry.rewatching  ? tr("Rewatching now", "Estás a rever")
++                    : this->entry.times > 0 ? tr("Times rewatched", "Vezes revisto")
++                                            : tr("From the start, with a counter", "Desde o início, com contador"),
++                this->entry.rewatching ? this->seen() : fmt::format("{}x", this->entry.times), [this]() { this->show(AGAIN, 0); });
++        this->seasonRow();
++    }
++
++    void seasonRow() {
++        if (this->otherSeason)
++            this->add(tr("Season", "Temporada"), "", this->season.empty() ? "?" : this->season, [other = this->otherSeason]() {
++                brls::Application::popActivity(brls::TransitionAnimation::NONE, [other]() { other(); });
++            });
++    }
++
++    void statuses() {
 +        auto anime = this->anime;
 +        auto entry = this->entry;
 +        auto changed = this->changed;
-+        for (auto& s : all) {
-+            bool on = entry.status == s.first;
-+            std::string seen = on && (entry.watched > 0 || entry.rewatching) ? fmt::format("{}/{} ", entry.watched, entry.total > 0 ? std::to_string(entry.total) : "?") + tr("episodes", "episódios") : "";
-+            rows.push_back({(on ? "✔  " : "") + std::string(s.second), seen});
-+            acts.push_back([anime, entry, changed, to = std::string(s.first), name = std::string(s.second)]() {
-+                if (to == entry.status) return;
-+                accounts::mal::setStatus(anime, to, entry);
++        for (auto& s : names())
++            this->add((entry.status == s.first ? "✔  " : "") + s.second, "", "", [anime, entry, changed, s]() {
++                if (s.first == entry.status) return;
++                accounts::mal::setStatus(anime, s.first, entry);
 +                ResumeTracker::instance().endAgain(anime);
 +                auto now = entry;
-+                now.status = to;
++                now.status = s.first;
 +                now.rewatching = false;
-+                brls::Application::notify("MyAnimeList: " + name);
++                brls::Application::notify("MyAnimeList: " + s.second);
 +                changed(now);
 +            });
-+        }
-+        if (!entry.status.empty()) {
-+            rows.push_back({tr("Score", "Nota"), "", false, false, entry.score > 0 ? std::to_string(entry.score) : tr("None", "Sem nota")});
-+            acts.push_back([this]() { this->rate(); });
-+            if (entry.status == "completed") {
-+                bool on = entry.rewatching;
-+                rows.push_back({on ? tr("Stop rewatching", "Parar de rever") : tr("Rewatch from the start", "Rever desde o início"),
-+                    on ? tr("Back to completed, without counting this time", "Volta a completo, sem contar esta vez")
-+                       : tr("The last episode adds 1 to the counter", "No último episódio soma 1 ao contador")});
-+                acts.push_back([anime, entry, changed, on, item = this->item]() {
-+                    auto now = entry;
-+                    now.rewatching = !on;
-+                    now.watched = on ? entry.total : 0;
-+                    accounts::mal::setRewatching(anime, !on);
-+                    auto& tracker = ResumeTracker::instance();
-+                    if (on) {
-+                        tracker.endAgain(anime);
-+                    } else {
-+                        tracker.setTracks(accounts::titleOf(item.id), true);
-+                        tracker.beginAgain(anime, item.id, item.type == "movie", entry.total > 0 ? entry.total : entry.watched);
-+                    }
-+                    brls::Application::notify(on ? tr("No longer rewatching", "Já não estás a rever") : tr("Rewatching from episode 1", "A rever desde o episódio 1"));
-+                    changed(now);
-+                });
-+                rows.push_back({tr("Times rewatched", "Vezes revisto"), "", false, false, std::to_string(entry.times)});
-+                acts.push_back([this]() { this->count(); });
-+            }
-+            rows.push_back({tr("Take off the list", "Tirar da lista"), tr("Its progress and score there go too", "Perde-se lá o progresso e a nota")});
-+            acts.push_back([anime, entry, changed]() {
++        if (entry.status.empty()) return this->seasonRow();
++        this->add(tr("Take off the list", "Tirar da lista"), tr("Its progress and score there go too", "Perde-se lá o progresso e a nota"), "",
++            [anime, entry, changed]() {
 +                auto* dialog = new brls::Dialog(tr("Take it off your list on MyAnimeList? Its progress, dates and score there are lost.",
 +                    "Tirar da tua lista no MyAnimeList? Perdem-se lá o progresso, as datas e a nota."));
 +                dialog->addButton(tr("Cancel", "Cancelar"), []() {});
 +                dialog->addButton(tr("Take off", "Tirar"), [anime, entry, changed]() {
 +                    accounts::mal::setStatus(anime, "", entry);
++                    ResumeTracker::instance().endAgain(anime);
 +                    accounts::mal::Entry now;
 +                    now.total = entry.total;
 +                    changed(now);
 +                });
 +                dialog->open();
 +            });
-+        }
-+        if (this->otherSeason) {
-+            rows.push_back({tr("Another season", "Outra temporada"), tr("This one: ", "Esta: ") + this->season});
-+            acts.push_back(this->otherSeason);
-+        }
-+        rows.push_back(trackRow(this->item.id));
-+        acts.push_back([id = this->item.id]() { toggleTracks(id); });
-+        this->fill(std::move(rows), focus, [acts](size_t i) { acts[i](); });
++    }
++
++    void again() {
++        bool on = this->entry.rewatching;
++        this->add(on ? tr("Stop rewatching", "Parar de rever") : tr("Rewatch from the start", "Rever desde o início"),
++            on ? tr("Back to completed, without counting this time", "Volta a completo, sem contar esta vez")
++               : tr("The last episode adds 1 to the counter", "No último episódio soma 1 ao contador"), "",
++            [anime = this->anime, entry = this->entry, changed = this->changed, on, item = this->item]() {
++                auto now = entry;
++                now.rewatching = !on;
++                now.watched = on ? entry.total : 0;
++                accounts::mal::setRewatching(anime, !on);
++                auto& tracker = ResumeTracker::instance();
++                if (on) {
++                    tracker.endAgain(anime);
++                } else {
++                    tracker.setTracks(accounts::titleOf(item.id), true);
++                    tracker.beginAgain(anime, item.id, item.type == "movie", entry.total > 0 ? entry.total : entry.watched);
++                }
++                brls::Application::notify(on ? tr("No longer rewatching", "Já não estás a rever") : tr("Rewatching from episode 1", "A rever desde o episódio 1"));
++                changed(now);
++            });
++        this->add(tr("Times rewatched", "Vezes revisto"), "", std::to_string(this->entry.times), [this]() { this->count(); });
 +    }
 +
 +    void count() {
@@ -9519,7 +9595,7 @@ index 0000000..dad6c53
 +                this->entry.times = row;
 +                accounts::mal::setTimes(this->anime, row);
 +                this->changed(this->entry);
-+                this->show(7);
++                this->show(AGAIN, 1);
 +            });
 +        brls::Application::pushActivity(new brls::Activity(list), transition());
 +    }
@@ -9534,11 +9610,13 @@ index 0000000..dad6c53
 +            this->entry.score = toScore(row);
 +            accounts::mal::rate(this->anime, this->entry.score);
 +            this->changed(this->entry);
-+            this->show(5);
++            this->show(HOME, 1);
 +        });
 +        brls::Application::pushActivity(new brls::Activity(list), transition());
 +    }
 +
++    Page page = HOME;
++    brls::Label* title = nullptr;
 +    std::string anime, season;
 +    stremio::Meta item;
 +    accounts::mal::Entry entry;
@@ -9673,7 +9751,7 @@ index 0000000..dad6c53
 +                [m, anime]() { openPage(new StremioDiscover(catalog::like(anime), m.name)); });
 +        if (this->played.id.rfind("mal:", 0) != 0) {
 +            auto track = trackRow(this->played.id);
-+            add(track.name, track.detail, [id = this->played.id]() { toggleTracks(id); });
++            add(track.name, track.detail, [id = this->played.id]() { toggleUncounted(id); });
 +        }
 +        this->fill(std::move(rows), std::min(focus, acts.size() - 1), [acts](size_t i) { acts[i](); });
 +    }
@@ -9686,6 +9764,17 @@ index 0000000..dad6c53
 +};
 +
 +}  // namespace
++
++std::string uncountedName(bool counted) {
++    return counted ? tr("Watch without counting", "Ver sem contar") : tr("Count it again", "Voltar a contar");
++}
++
++void toggleUncounted(const std::string& id) {
++    std::string title = accounts::titleOf(id);
++    bool on = !ResumeTracker::instance().tracks(title);
++    ResumeTracker::instance().setTracks(title, on);
++    brls::Application::notify(on ? tr("It counts again", "Volta a contar") : tr("Nothing you watch of it counts", "Nada do que vires conta"));
++}
 +
 +void openMalPanel(const std::string& anime, const stremio::Meta& item, const accounts::mal::Entry& entry,
 +    std::function<void(accounts::mal::Entry)> changed, const std::string& season, std::function<void()> otherSeason) {
@@ -10217,7 +10306,7 @@ index 0000000..bc563de
 +}
 diff --git a/app/src/activity/stremio_player_menu.cpp b/app/src/activity/stremio_player_menu.cpp
 new file mode 100644
-index 0000000..ae6c467
+index 0000000..62f0d99
 --- /dev/null
 +++ b/app/src/activity/stremio_player_menu.cpp
 @@ -0,0 +1,744 @@
@@ -10914,9 +11003,9 @@ index 0000000..ae6c467
 +    for (auto& o : options) rows.push_back({o.name, o.detail, false, false, o.value()});
 +    std::string title = accounts::titleOf(this->host.videoId);
 +    bool tracks = ResumeTracker::instance().tracks(title);
-+    rows.push_back({tr("Keep track of this title", "Registar este título"),
-+        tr("On MyAnimeList and Stremio", "No MyAnimeList e no Stremio"),
-+        false, false, tracks ? tr("Yes", "Sim") : tr("No", "Não")});
++    rows.push_back({tr("Watch without counting", "Ver sem contar"),
++        tr("Nothing changes on MyAnimeList or Stremio", "Nada muda no MyAnimeList nem no Stremio"),
++        false, false, tracks ? tr("No", "Não") : tr("Yes", "Sim")});
 +    fillPanelList(this->recycler, std::move(rows), focus, [this, options, title, tracks](size_t index) {
 +        if (index >= options.size()) {
 +            ResumeTracker::instance().setTracks(title, !tracks);
@@ -12617,10 +12706,10 @@ index 7d814ac..e9dd42b 100644
  }
 diff --git a/app/src/activity/stremio_saved.cpp b/app/src/activity/stremio_saved.cpp
 new file mode 100644
-index 0000000..db7ee5b
+index 0000000..2f1ab08
 --- /dev/null
 +++ b/app/src/activity/stremio_saved.cpp
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,193 @@
 +/*
 +    What is on the SD card -- implementation.
 +*/
@@ -12792,10 +12881,14 @@ index 0000000..db7ee5b
 +        return;
 +    }
 +    this->shown = saved::items().size();
++    // Where the cursor was, or the last one left.
++    auto* on = dynamic_cast<SavedCell*>(brls::Application::getCurrentFocus());
++    size_t at = on && isInside(on, this->recycler) && this->shown > 0 ? std::min(on->getIndex(), this->shown - 1) : 0;
 +    if (isInside(brls::Application::getCurrentFocus(), this->recycler)) brls::Application::giveFocus(this);
 +    if (this->shown == 0)
 +        return this->recycler->setEmpty(tr("Nothing here yet. Y on an episode downloads it.",
 +            "Ainda não há nada. O Y num episódio descarrega-o."));
++    this->recycler->setDefaultCellFocus(at);
 +    this->recycler->setDataSource(new SavedSource());
 +    ASYNC_RETAIN
 +    brls::sync([ASYNC_TOKEN]() {
@@ -13248,10 +13341,10 @@ index 34f5c01..00f6f7d 100644
 +    });
  }
 diff --git a/app/src/activity/stremio_series.cpp b/app/src/activity/stremio_series.cpp
-index 3628910..2ebe750 100644
+index 3628910..89621f9 100644
 --- a/app/src/activity/stremio_series.cpp
 +++ b/app/src/activity/stremio_series.cpp
-@@ -1,239 +1,328 @@
+@@ -1,239 +1,350 @@
 -/*
 -    Stremio series + season screens -- implementation.
 -*/
@@ -13279,54 +13372,14 @@ index 3628910..2ebe750 100644
  
 -// ---- Season list cell (compact icon + name + episode count) --------------
 -class SeasonCell : public RecyclingGridItem {
--public:
++class EpisodeCell : public BaseCardCell {
+ public:
 -    SeasonCell() { this->inflateFromXMLRes("xml/view/dir_entry.xml"); }
 -
 -    BRLS_BIND(SVGImage, icon, "file/icon");
 -    BRLS_BIND(brls::Label, name, "file/name");
 -    BRLS_BIND(brls::Label, detail, "file/misc");
 -};
--
--struct SeasonEntry {
--    std::string label;
--    std::vector<stremio::Video> episodes;
--};
--
--class SeasonSource : public RecyclingGridDataSource {
--public:
--    SeasonSource(std::string seriesName, std::string background, std::vector<SeasonEntry> s)
--        : seriesName(std::move(seriesName)), background(std::move(background)), list(std::move(s)) {}
--
--    size_t getItemCount() override { return this->list.size(); }
--
--    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
--        SeasonCell* cell = dynamic_cast<SeasonCell*>(recycler->dequeueReusableCell("Cell"));
--        auto& s = this->list.at(index);
--        cell->icon->setImageFromSVGRes("icon/ico-list.svg");
--        cell->name->setText(s.label);
--        cell->detail->setText(
--            s.episodes.size() == 1 ? "1 episode" : fmt::format("{} episodes", s.episodes.size()));
--        return cell;
--    }
--
--    void onItemSelected(brls::Box* recycler, size_t index) override {
--        auto& s = this->list.at(index);
--        brls::Application::pushActivity(
--            new brls::Activity(new StremioSeason(this->seriesName, s.label, s.episodes, this->background)));
--    }
--
--    void clearData() override { this->list.clear(); }
--
--private:
--    std::string seriesName;
--    std::string background;
--    std::vector<SeasonEntry> list;
--};
--
--// ---- Episode list cell (wide card with thumbnail) ------------------------
- class EpisodeCell : public BaseCardCell {
- public:
--    EpisodeCell() { this->inflateFromXMLRes("xml/view/episode_card.xml"); }
 +    EpisodeCell() {
 +        this->inflateFromXMLRes("xml/view/episode_card.xml");
 +        this->registerAction(tr("Watched / not watched", "Visto / não visto"), brls::BUTTON_X, [this](brls::View*) {
@@ -13335,8 +13388,11 @@ index 3628910..2ebe750 100644
 +        });
 +    }
  
-     BRLS_BIND(brls::Label, labelName, "episode/card/name");
-     BRLS_BIND(brls::Label, labelOverview, "episode/card/overview");
+-struct SeasonEntry {
+-    std::string label;
+-    std::vector<stremio::Video> episodes;
++    BRLS_BIND(brls::Label, labelName, "episode/card/name");
++    BRLS_BIND(brls::Label, labelOverview, "episode/card/overview");
 +    std::function<void()> onToggleWatched;
 +    std::string shown;  // picture asked for
 +    void prepareForReuse() override {
@@ -13349,10 +13405,11 @@ index 3628910..2ebe750 100644
 +    }
  };
  
- class EpisodeSource : public RecyclingGridDataSource {
+-class SeasonSource : public RecyclingGridDataSource {
++class EpisodeSource : public RecyclingGridDataSource {
  public:
--    EpisodeSource(std::string seriesName, std::string background, const std::vector<stremio::Video>& v)
--        : seriesName(std::move(seriesName)), background(std::move(background)), list(std::move(v)) {}
+-    SeasonSource(std::string seriesName, std::string background, std::vector<SeasonEntry> s)
+-        : seriesName(std::move(seriesName)), background(std::move(background)), list(std::move(s)) {}
 +    EpisodeSource(const EpisodeList& list, size_t first, size_t count, const std::set<int>& fillers,
 +        std::function<void(size_t)> play)
 +        : list(list), first(first), count(count), fillers(fillers), play(std::move(play)) {}
@@ -13361,27 +13418,57 @@ index 3628910..2ebe750 100644
 +    size_t getItemCount() override { return this->count; }
  
      RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
--        EpisodeCell* cell = dynamic_cast<EpisodeCell*>(recycler->dequeueReusableCell("Cell"));
--        auto& v = this->list.at(index);
+-        SeasonCell* cell = dynamic_cast<SeasonCell*>(recycler->dequeueReusableCell("Cell"));
+-        auto& s = this->list.at(index);
+-        cell->icon->setImageFromSVGRes("icon/ico-list.svg");
+-        cell->name->setText(s.label);
+-        cell->detail->setText(
+-            s.episodes.size() == 1 ? "1 episode" : fmt::format("{} episodes", s.episodes.size()));
 +        auto* cell = dynamic_cast<EpisodeCell*>(recycler->dequeueReusableCell("Cell"));
++        this->paint(cell, index);
+         return cell;
+     }
+ 
+-    void onItemSelected(brls::Box* recycler, size_t index) override {
+-        auto& s = this->list.at(index);
+-        brls::Application::pushActivity(
+-            new brls::Activity(new StremioSeason(this->seriesName, s.label, s.episodes, this->background)));
++    // Same episodes, other marks: the ones on screen change where they are,
++    // and keep their pictures.
++    bool renew(RecyclingGrid* grid, size_t first, const std::set<int>& fillers) {
++        if (first != this->first) return false;
++        this->fillers = fillers;
++        for (auto* item : grid->getGridItems())
++            if (auto* cell = dynamic_cast<EpisodeCell*>(item)) this->paint(cell, cell->getIndex());
++        return true;
+     }
+ 
+-    void clearData() override { this->list.clear(); }
+-
+-private:
+-    std::string seriesName;
+-    std::string background;
+-    std::vector<SeasonEntry> list;
+-};
+-
+-// ---- Episode list cell (wide card with thumbnail) ------------------------
+-class EpisodeCell : public BaseCardCell {
+-public:
+-    EpisodeCell() { this->inflateFromXMLRes("xml/view/episode_card.xml"); }
++    void paint(EpisodeCell* cell, size_t index) {
 +        const auto& v = this->list.episodes->at(this->first + index);
  
--        cell->labelName->setText(fmt::format("E{} - {}", v.episode, v.name));
--        // Prefix the air date (YYYY-MM-DD) to the overview when available.
-         std::string date = v.released.size() >= 10 ? v.released.substr(0, 10) : "";
--        std::string ov = v.overview;
--        if (!date.empty()) ov = ov.empty() ? date : (date + "  ·  " + ov);
--        cell->labelOverview->setText(ov);
--        cell->badgeTopRight->setVisibility(brls::Visibility::GONE);
--        cell->rectProgress->getParent()->setVisibility(brls::Visibility::GONE);
+-    BRLS_BIND(brls::Label, labelName, "episode/card/name");
+-    BRLS_BIND(brls::Label, labelOverview, "episode/card/overview");
+-};
 -
--        // Newly-aired episodes often have no still yet (metahub 404s); fall
--        // back to the series backdrop instead of the grey placeholder.
--        if (!v.thumbnail.empty())
--            Image::with(cell->picture, v.thumbnail, this->background);
--        else if (!this->background.empty())
--            Image::with(cell->picture, this->background);
+-class EpisodeSource : public RecyclingGridDataSource {
+-public:
+-    EpisodeSource(std::string seriesName, std::string background, const std::vector<stremio::Video>& v)
+-        : seriesName(std::move(seriesName)), background(std::move(background)), list(std::move(v)) {}
 -
+-    size_t getItemCount() override { return this->list.size(); }
++        std::string date = v.released.size() >= 10 ? v.released.substr(0, 10) : "";
 +        cell->labelName->setText(v.name.empty() ? tr("Episode ", "Episódio ") + std::to_string(v.episode)
 +                                                : fmt::format("{}. {}", v.episode, v.name));
 +        bool filler = v.season == 1 && this->fillers.count(v.episode) > 0;
@@ -13396,7 +13483,42 @@ index 3628910..2ebe750 100644
 +            this->showState(cell, id);
 +            this->showPicture(cell, v);
 +        };
-         return cell;
++    }
+ 
+-    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
+-        EpisodeCell* cell = dynamic_cast<EpisodeCell*>(recycler->dequeueReusableCell("Cell"));
+-        auto& v = this->list.at(index);
++    void onItemSelected(brls::Box* recycler, size_t index) override { this->play(this->first + index); }
+ 
+-        cell->labelName->setText(fmt::format("E{} - {}", v.episode, v.name));
+-        // Prefix the air date (YYYY-MM-DD) to the overview when available.
+-        std::string date = v.released.size() >= 10 ? v.released.substr(0, 10) : "";
+-        std::string ov = v.overview;
+-        if (!date.empty()) ov = ov.empty() ? date : (date + "  ·  " + ov);
+-        cell->labelOverview->setText(ov);
+-        cell->badgeTopRight->setVisibility(brls::Visibility::GONE);
+-        cell->rectProgress->getParent()->setVisibility(brls::Visibility::GONE);
+-
+-        // Newly-aired episodes often have no still yet (metahub 404s); fall
+-        // back to the series backdrop instead of the grey placeholder.
+-        if (!v.thumbnail.empty())
+-            Image::with(cell->picture, v.thumbnail, this->background);
+-        else if (!this->background.empty())
+-            Image::with(cell->picture, this->background);
++    void clearData() override {}
+ 
+-        return cell;
++private:
++    void showPicture(EpisodeCell* cell, const stremio::Video& v) {
++        // New episodes often have no still yet: fall back to the series art.
++        const std::string& art = this->list.background;
++        bool hide = UiPrefs::instance().hideSpoilers && !ResumeTracker::instance().isWatched(v.id) &&
++            ResumeTracker::instance().progressOf(v.id) <= 0;
++        std::string url = v.thumbnail.empty() ? art : hide ? v.thumbnail + Image::BLURRED : v.thumbnail;
++        if (url == cell->shown) return;
++        if (!cell->shown.empty()) Image::cancel(cell->picture);
++        cell->shown = url;
++        if (!url.empty()) Image::with(cell->picture, url, art);
      }
  
 -    void onItemSelected(brls::Box* recycler, size_t index) override {
@@ -13423,28 +13545,6 @@ index 3628910..2ebe750 100644
 -                brls::Application::pushActivity(new brls::Activity(new StreamPicker(label, r.streams, key)));
 -            },
 -            [](const std::string& e) { brls::Application::notify("Stream error: " + e); });
--    }
-+    void onItemSelected(brls::Box* recycler, size_t index) override { this->play(this->first + index); }
- 
--    void clearData() override { this->list.clear(); }
-+    void clearData() override {}
- 
- private:
--    std::string seriesName;
--    std::string background;
--    std::vector<stremio::Video> list;
-+    void showPicture(EpisodeCell* cell, const stremio::Video& v) {
-+        // New episodes often have no still yet: fall back to the series art.
-+        const std::string& art = this->list.background;
-+        bool hide = UiPrefs::instance().hideSpoilers && !ResumeTracker::instance().isWatched(v.id) &&
-+            ResumeTracker::instance().progressOf(v.id) <= 0;
-+        std::string url = v.thumbnail.empty() ? art : hide ? v.thumbnail + Image::BLURRED : v.thumbnail;
-+        if (url == cell->shown) return;
-+        if (!cell->shown.empty()) Image::cancel(cell->picture);
-+        cell->shown = url;
-+        if (!url.empty()) Image::with(cell->picture, url, art);
-+    }
-+
 +    void showState(EpisodeCell* cell, const std::string& id) {
 +        auto& tracker = ResumeTracker::instance();
 +        double progress = tracker.progressOf(id);
@@ -13455,8 +13555,14 @@ index 3628910..2ebe750 100644
 +        cell->rectProgress->setWidthPercentage((float)(progress * 100));
 +        cell->rectProgress->getParent()->setVisibility(
 +            progress > 0 ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
-+    }
-+
+     }
+ 
+-    void clearData() override { this->list.clear(); }
+-
+-private:
+-    std::string seriesName;
+-    std::string background;
+-    std::vector<stremio::Video> list;
 +    EpisodeList list;
 +    size_t first, count;
 +    std::set<int> fillers;
@@ -13670,6 +13776,14 @@ index 3628910..2ebe750 100644
 -        brls::Application::popActivity();
 -        return true;
 +void StremioSeries::selectSeason(size_t index, size_t focusEpisode) {
++    auto* on = dynamic_cast<EpisodeCell*>(brls::Application::getCurrentFocus());
++    auto* now = dynamic_cast<EpisodeSource*>(this->recycler->getDataSource());
++    if (this->coming < 0 && index == this->current && now && on && isInside(on, this->recycler) &&
++        on->getIndex() == focusEpisode && now->renew(this->recycler, this->seasons[index].first, this->fillers)) {
++        this->seenVersion = ResumeTracker::instance().version();
++        this->recycler->setDefaultCellFocus(focusEpisode);
++        return;
++    }
 +    this->coming = (int)focusEpisode;
 +    this->current = index;
 +    this->seenVersion = ResumeTracker::instance().version();
@@ -13685,11 +13799,9 @@ index 3628910..2ebe750 100644
 +        if (this->coming != (int)focusEpisode) return;  // built again since
 +        this->coming = -1;
 +        if (isOnTop(this)) brls::Application::giveFocus(this->recycler);
-     });
++    });
 +}
- 
--    this->recycler->setDataSource(new EpisodeSource(seriesName, background, episodes));
--    brls::sync([this]() { brls::Application::giveFocus(this->recycler); });
++
 +void StremioSeries::more(size_t episode) {
 +    const auto& all = *this->list.episodes;
 +    const Season s = this->seasons[this->current];
@@ -13738,10 +13850,12 @@ index 3628910..2ebe750 100644
 +                                                      "Até três à frente, procurados de hora a hora com a app aberta"));
 +            if (!automatic) StreamPicker::keepNew(true);
 +        }
-+    });
+     });
 +    brls::Application::pushActivity(new brls::Activity(menu), stremio_theme::transition());
 +}
-+
+ 
+-    this->recycler->setDataSource(new EpisodeSource(seriesName, background, episodes));
+-    brls::sync([this]() { brls::Application::giveFocus(this->recycler); });
 +void StremioSeries::play(size_t episode, bool choose) {
 +    this->lastPlayed = episode - this->seasons[this->current].first;
 +    EpisodeList chosen = this->list;
@@ -21173,9 +21287,18 @@ index c13cb86..d80fcca 100644
  }
  
 diff --git a/app/src/view/recycling_grid.cpp b/app/src/view/recycling_grid.cpp
-index 1a4d716..5f61850 100644
+index 1a4d716..7a744d1 100644
 --- a/app/src/view/recycling_grid.cpp
 +++ b/app/src/view/recycling_grid.cpp
+@@ -365,7 +365,7 @@ void RecyclingGrid::reloadData() {
+     }
+ 
+     // 在前面的操作中，列表增加了一项，通过 selectRowAt 再精确地显示出具体选中项
+-    selectRowAt(cellFocusIndex, this->isFlowMode);
++    selectRowAt(cellFocusIndex, false);
+ }
+ 
+ void RecyclingGrid::notifyDataChanged() {
 @@ -434,7 +434,11 @@ void RecyclingGrid::onNextPage(const std::function<void()>& callback) { this->ne
  void RecyclingGrid::itemsRecyclingLoop() {
      if (!dataSource) return;
@@ -21188,12 +21311,28 @@ index 1a4d716..5f61850 100644
  
      // 上方元素自动销毁
      while (true) {
+@@ -529,7 +533,14 @@ void RecyclingGrid::itemsRecyclingLoop() {
+ }
+ 
+ void RecyclingGrid::selectRowAt(size_t index, bool animated) {
+-    this->setContentOffsetY(getHeightByCellIndex(index), animated);
++    // Where the cursor will want it, in the middle: anywhere else and the list
++    // would jump there and slide back as soon as the cell takes focus.
++    float cell = isFlowMode && index < cellHeightCache.size() && cellHeightCache[index] != -1 ? cellHeightCache[index]
++                                                                                             : estimatedRowHeight;
++    float height = this->getHeight();
++    float offset = (float)(int)(getHeightByCellIndex(index) + paddingTop + cell / 2) - height / 2;
++    offset = std::min(offset, this->getContentHeight() - height);
++    this->setContentOffsetY(std::max(0.0f, offset), animated);
+     this->itemsRecyclingLoop();
+ 
+     for (View* view : contentBox->getChildren()) {
 diff --git a/app/src/view/stremio_panel.cpp b/app/src/view/stremio_panel.cpp
 new file mode 100644
-index 0000000..d980a89
+index 0000000..441a0b4
 --- /dev/null
 +++ b/app/src/view/stremio_panel.cpp
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,167 @@
 +/*
 +    Panel on the right side of the screen -- implementation.
 +*/
@@ -21246,6 +21385,10 @@ index 0000000..d980a89
 +    float heightForRow(brls::View* recycler, size_t index) override { return 64; }
 +    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
 +        auto* cell = dynamic_cast<PanelCell*>(recycler->dequeueReusableCell("Cell"));
++        this->paint(cell, index);
++        return cell;
++    }
++    void paint(PanelCell* cell, size_t index) {
 +        auto& r = this->rows[index];
 +        float width = cell->width - (r.value.empty() ? 42 : 172);
 +        for (brls::View* v : {(brls::View*)cell->text, (brls::View*)cell->name, (brls::View*)cell->detail})
@@ -21257,7 +21400,13 @@ index 0000000..d980a89
 +        cell->value->setText(r.value);
 +        cell->value->setVisibility(r.value.empty() ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
 +        cell->setBackgroundColor(r.current ? nvgRGBA(123, 91, 245, 120) : SURFACE);
-+        return cell;
++    }
++    // The same lines saying something else: they change where they are.
++    void renew(RecyclingGrid* list, std::vector<PanelRow> rows, std::function<void(size_t)> choose) {
++        this->rows = std::move(rows);
++        this->choose = std::move(choose);
++        for (auto* item : list->getGridItems())
++            if (auto* cell = dynamic_cast<PanelCell*>(item)) this->paint(cell, cell->getIndex());
 +    }
 +    void onItemSelected(brls::Box* recycler, size_t index) override {
 +        auto act = this->choose;  // this source may go away meanwhile
@@ -21289,6 +21438,12 @@ index 0000000..d980a89
 +}
 +
 +void fillPanelList(RecyclingGrid* list, std::vector<PanelRow> rows, size_t focus, std::function<void(size_t)> choose) {
++    auto* now = dynamic_cast<PanelSource*>(list->getDataSource());
++    auto* cell = dynamic_cast<PanelCell*>(brls::Application::getCurrentFocus());
++    if (now && now->getItemCount() == rows.size() && cell && isInside(cell, list) && cell->getIndex() == focus) {
++        list->setDefaultCellFocus(focus);
++        return now->renew(list, std::move(rows), std::move(choose));
++    }
 +    list->setDataSource(new PanelSource(std::move(rows), std::move(choose)));
 +    list->setDefaultCellFocus(focus);
 +    list->selectRowAt(focus, false);
