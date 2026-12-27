@@ -16,10 +16,10 @@ A app não traz conteúdos: mostra e reproduz o que os teus addons devolvem.
    ```
 
    Se já tens `streamfin-addon.txt`, a app usa esse ficheiro.
-   Também podes saltar este passo e colar os links pelo telemóvel: na app, em **Addons**, carrega em Pelo telemóvel e lê o código. O que lá mudares fica nesse ficheiro.
+   Também podes saltar este passo e colar os links pelo telemóvel: na app, em **Definições**, Addons, carrega em Pelo telemóvel e lê o código. O que lá mudares fica nesse ficheiro.
 3. Abre a app pelo Homebrew Menu com **R** premido num jogo, não pelo Álbum.
 
-O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
+A secção **Addons** das Definições mostra o que cada link carregou, ou o erro que deu.
 
 ## Controlos
 
@@ -52,16 +52,16 @@ O ecrã **Addons** mostra o que cada link carregou, ou o erro que deu.
 | Leitor | ↓ / ↑ | Mostrar os controlos, com o cursor nos botões / na barra |
 | Leitor | + | Definições: episódios, fontes, legendas, áudio, reprodução e imagem |
 
-## Personalizar
+## Definições
 
-- **As minhas filas:** as do teu início, por ordem e com a origem de cada uma. A agarra e move, Y põe no topo, X retira.
-- **Adicionar filas:** todas as disponíveis, agrupadas por origem.
-- **Aspeto:** tamanho dos posters, destaque no topo, faixa em baixo, animações e esconder spoilers (desfoca as imagens dos episódios por ver).
-- **Leitor:** ver com um só toque, episódio seguinte automático, idioma do áudio e das legendas, salto de ZL/ZR, saltar abertura e o que o A faz em Continuar a ver.
+- **Filas do início:** as tuas filas, por ordem e com a origem de cada uma. A agarra e move, Y põe no topo, X retira. Em Adicionar filas estão todas as disponíveis.
+- **Aspeto:** tamanho dos posters, destaque no topo, faixa em baixo, animações, esconder spoilers e títulos dos animes originais ou em inglês.
+- **Leitor:** ver com um só toque, episódio seguinte automático, saltar abertura, idioma do áudio, a partir de que parte um episódio conta como visto, e os saltos de ←/→ e ZL/ZR.
 - **Legendas:** idioma, OpenSubtitles, tamanho, cor, posição e fundo.
-- **Fontes:** qualidade e tamanho preferidos, troca automática quando uma falha, grupos preferidos ou excluídos.
-- **Atualizações:** instala a versão nova que estiver em Releases, sem tirar o cartão. O Registo de erros também está aqui.
-- **Cópia:** guarda as definições, o progresso e a biblioteca no cartão ou no telemóvel, e repõe-nos. As sessões e os links dos addons ficam de fora.
+- **Fontes:** qualidade e tamanho preferidos, troca automática quando uma falha, que fonte usar ao descarregar, grupos preferidos ou excluídos.
+- **Contas:** Stremio e MyAnimeList.
+- **Addons:** os que tens, e juntar ou remover pelo telemóvel.
+- **Sistema:** atualizações sem tirar o cartão, idioma da app, verificar certificados, cópia de segurança (sem sessões nem links dos addons), registo de erros, limpar dados temporários e repor as opções.
 
 ## Descobrir
 
@@ -73,6 +73,8 @@ Estão os dois na Biblioteca. Os descarregamentos fazem-se um de cada vez, com a
 
 ## Contas
 
+As contas ligam-se em Definições, Contas.
+
 **Stremio.** Em Contas, carrega em Ligar, lê o código com o telemóvel e aprova. A palavra-passe só se escreve no site do Stremio. Ficam partilhados com o PC: Continuar a ver (com o minuto), episódios vistos e biblioteca. Desmarcar um episódio noutro aparelho não o desmarca na Switch.
 
 **MyAnimeList.**
@@ -82,7 +84,7 @@ Estão os dois na Biblioteca. Os descarregamentos fazem-se um de cada vez, com a
 4. Carrega em Autorizar e aceita. O telemóvel diz que a página não abre: é normal. Copia o endereço dela.
 5. Volta à página anterior, cola o endereço e carrega em Concluir.
 
-Os animes ganham os botões Plan to Watch e Completo, e o teu progresso avança na lista aos 75% de cada episódio. Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
+Os animes ganham os botões Plan to Watch e Completo, e o teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 
 Sem rede, as alterações ficam guardadas e são enviadas depois. As sessões ficam em ficheiros no cartão SD, sem cifra: quem tiver o cartão tem acesso a elas. Desligar a conta em Contas apaga-as da consola; o Client ID e o secret do MyAnimeList ficam, para poderes voltar a ligar.
 
@@ -100,7 +102,7 @@ A app pergunta aos teus addons pelo número do Kitsu e, se não vier nada, pelo 
 
 ## Se a app fechar sozinha
 
-O erro fica guardado no cartão. Ao voltares a abrir a app, ela pergunta se o queres enviar e mostra um código para o copiares no telemóvel. O registo não leva links de addons, chaves nem sessões. Também está em Personalizar, Atualizações.
+O erro fica guardado no cartão. Ao voltares a abrir a app, ela pergunta se o queres enviar e mostra um código para o copiares no telemóvel. O registo não leva links de addons, chaves nem sessões. Também está em Definições, Sistema.
 
 ## Quando aparecem os botões Saltar abertura e Próximo episódio
 
@@ -108,7 +110,7 @@ A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do Ani
 
 ## Se nada carregar
 
-A app confirma os certificados dos sites, e para isso a data e a hora da consola têm de estar certas. Se mesmo assim nada carregar, podes desligar Verificar certificados em Contas. As contas verificam sempre. O vídeo em si é aberto pelo leitor, que não faz essa verificação.
+A app confirma os certificados dos sites, e para isso a data e a hora da consola têm de estar certas. Se mesmo assim nada carregar, podes desligar Verificar certificados em Definições, Sistema. As contas verificam sempre. O vídeo em si é aberto pelo leitor, que não faz essa verificação.
 
 ## Licença
 
