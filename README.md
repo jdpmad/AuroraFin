@@ -87,6 +87,10 @@ As contas ligam-se em Definições, Contas.
 
 Cada anime tem um botão com o seu estado na lista. Abre um painel com Watching, Plan to Watch, On Hold, Dropped e Completed, a nota e Tirar da lista. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
 
+**Rever um anime.** Num anime completo, o mesmo painel tem Rever desde o início. Os episódios voltam a aparecer por ver, o MyAnimeList passa a mostrar que estás a rever, e o último episódio soma 1 ao contador. A nota e as datas ficam como estavam. Vezes revisto muda o contador à mão, e Parar de rever volta a completo sem contar. Se o título tiver várias temporadas, escolhe-a primeiro em Outra temporada.
+
+**Ver sem registar.** Está no fim desse painel, no + de um poster e no leitor (Definições, Reprodução, Registar este título). O que vires desse título não vai para o MyAnimeList, o AniSync, o Stremio, Continuar a ver nem as estatísticas. A app guarda só o minuto em que paraste. A página mostra "sem registo" enquanto estiver ligado.
+
 O teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 
 Sem rede, as alterações ficam guardadas e são enviadas depois. As sessões ficam em ficheiros no cartão SD, sem cifra: quem tiver o cartão tem acesso a elas. Desligar a conta em Contas apaga-as da consola; o Client ID e o secret do MyAnimeList ficam, para poderes voltar a ligar.

@@ -482,7 +482,7 @@ index 88ec5b8..0000000
 -* fix: setting selection which required restart
 -* fix searies tab layout
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0894912..32d402b 100644
+index 0894912..5f0d3ab 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -51,12 +51,12 @@ message(STATUS "git commit ${GIT_TAG_SHORT} build ${VERSION_BUILD}")
@@ -494,7 +494,7 @@ index 0894912..32d402b 100644
  set(VERSION_MAJOR "0")
 -set(VERSION_MINOR "3")
 -set(VERSION_ALTER "9")
-+set(VERSION_MINOR "10")
++set(VERSION_MINOR "11")
 +set(VERSION_ALTER "0")
  set(PROJECT_TITLEID "010ff000ffff0003")
 -set(PROJECT_AUTHOR "Kirbosh")
@@ -565,10 +565,10 @@ index 0000000..937541c
 +
 +Not affiliated with Stremio, AniSync, MyAnimeList, AniList or Nintendo.
 diff --git a/README.md b/README.md
-index 4514098..1f0d2e3 100644
+index 4514098..88f44ee 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,186 +1,136 @@
+@@ -1,186 +1,140 @@
 -<p align="center">
 -  <img src="images/logo.png" alt="StreamFinEX" width="160" />
 -</p>
@@ -830,6 +830,10 @@ index 4514098..1f0d2e3 100644
 +
 +Cada anime tem um botão com o seu estado na lista. Abre um painel com Watching, Plan to Watch, On Hold, Dropped e Completed, a nota e Tirar da lista. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
 +
++**Rever um anime.** Num anime completo, o mesmo painel tem Rever desde o início. Os episódios voltam a aparecer por ver, o MyAnimeList passa a mostrar que estás a rever, e o último episódio soma 1 ao contador. A nota e as datas ficam como estavam. Vezes revisto muda o contador à mão, e Parar de rever volta a completo sem contar. Se o título tiver várias temporadas, escolhe-a primeiro em Outra temporada.
++
++**Ver sem registar.** Está no fim desse painel, no + de um poster e no leitor (Definições, Reprodução, Registar este título). O que vires desse título não vai para o MyAnimeList, o AniSync, o Stremio, Continuar a ver nem as estatísticas. A app guarda só o minuto em que paraste. A página mostra "sem registo" enquanto estiver ligado.
++
 +O teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 +
 +Sem rede, as alterações ficam guardadas e são enviadas depois. As sessões ficam em ficheiros no cartão SD, sem cifra: quem tiver o cartão tem acesso a elas. Desligar a conta em Contas apaga-as da consola; o Client ID e o secret do MyAnimeList ficam, para poderes voltar a ligar.
@@ -1016,10 +1020,10 @@ index 0000000..10b40d6
 +    brls::VoidEvent::Subscription changedSub;
 +};
 diff --git a/app/include/activity/stremio_detail.hpp b/app/include/activity/stremio_detail.hpp
-index b1c20a8..3654427 100644
+index b1c20a8..6e701a0 100644
 --- a/app/include/activity/stremio_detail.hpp
 +++ b/app/include/activity/stremio_detail.hpp
-@@ -1,47 +1,70 @@
+@@ -1,47 +1,78 @@
  /*
 -    Stremio title detail screen
 +    Title page
@@ -1106,6 +1110,14 @@ index b1c20a8..3654427 100644
 +    bool crosswalked = false;
 +    std::string anime;      // what the MyAnimeList buttons are about
 +    std::string seasonTag;  // " (T2)" when only one of several seasons
++    std::string playedAs() const;
++    void showFacts();
++    int seenAgain(int otherwise) const;
++    std::string facts;
++    std::vector<std::pair<std::string, std::string>> seasons() const;
++    void chooseSeason();
++    std::string picked;  // season chosen by hand, "" = the one being watched
++    std::string wasAgain;  // the anime being watched again, when last looked
 +    std::string animeNow() const;
 +    int numberInAnime(const stremio::Video& v) const;
 +    brls::Box* btnLike = nullptr;
@@ -1413,10 +1425,10 @@ index 0000000..1b3ff3a
 +};
 diff --git a/app/include/activity/stremio_menu.hpp b/app/include/activity/stremio_menu.hpp
 new file mode 100644
-index 0000000..d1b3e34
+index 0000000..f7c07e9
 --- /dev/null
 +++ b/app/include/activity/stremio_menu.hpp
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,15 @@
 +/*
 +    Quick menu of a poster: watch, open, lists and library without leaving the
 +    page one is on.
@@ -1428,8 +1440,10 @@ index 0000000..d1b3e34
 +
 +void openQuickMenu(const stremio::Meta& item);
 +// Status and score of an anime on MyAnimeList. `changed` gets the new entry.
-+void openMalPanel(const std::string& anime, const std::string& title, const accounts::mal::Entry& entry,
-+    std::function<void(accounts::mal::Entry)> changed);
++// `season`: which one this is, if the title has several; `otherSeason` lets the
++// user choose another.
++void openMalPanel(const std::string& anime, const stremio::Meta& item, const accounts::mal::Entry& entry,
++    std::function<void(accounts::mal::Entry)> changed, const std::string& season = "", std::function<void()> otherSeason = {});
 diff --git a/app/include/activity/stremio_phone.hpp b/app/include/activity/stremio_phone.hpp
 new file mode 100644
 index 0000000..b0617e3
@@ -1536,10 +1550,10 @@ index 0000000..225ed80
 +};
 diff --git a/app/include/activity/stremio_player_menu.hpp b/app/include/activity/stremio_player_menu.hpp
 new file mode 100644
-index 0000000..5de8b9e
+index 0000000..fe7edbe
 --- /dev/null
 +++ b/app/include/activity/stremio_player_menu.hpp
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,72 @@
 +/*
 +    Settings of the player
 +    Everything there is to choose while watching, by category, in a sheet at
@@ -1585,6 +1599,7 @@ index 0000000..5de8b9e
 +    void paintSubtitles();  // which one is on
 +    void reloadSubtitles(int milliseconds);  // the player needs a moment to switch
 +
++    std::shared_ptr<int> side = std::make_shared<int>(0);  // − or +, see adjust()
 +    brls::Box* column(const std::string& title, float width, float height = 0);
 +    // A name, its value, and a button for less and one for more.
 +    void adjust(brls::Box* to, const std::string& name, std::function<std::string()> value, std::function<void(int)> change);
@@ -1612,7 +1627,7 @@ index 0000000..5de8b9e
 +    brls::GenericEvent::Subscription focusSub;
 +};
 diff --git a/app/include/activity/stremio_resume.hpp b/app/include/activity/stremio_resume.hpp
-index db48e0d..44e914e 100644
+index db48e0d..c531341 100644
 --- a/app/include/activity/stremio_resume.hpp
 +++ b/app/include/activity/stremio_resume.hpp
 @@ -9,19 +9,21 @@
@@ -1639,7 +1654,7 @@ index db48e0d..44e914e 100644
  
  class ResumeTracker {
  public:
-@@ -29,25 +31,75 @@ public:
+@@ -29,25 +31,110 @@ public:
  
      void init();                            // load + hook MPV events (once)
      void setCurrent(const ResumeEntry& e);  // call right before playing a title
@@ -1666,7 +1681,26 @@ index db48e0d..44e914e 100644
 +    brls::Event<std::string>* finished() { return &finishedEvent; }
 +
 +    // Titles seen past the part set under Settings. Reaching it also tells the tracker addons.
-+    bool isWatched(const std::string& streamId) const { return watched.count(streamId) > 0; }
++    // While an anime is being watched again, its episodes start over as not seen.
++    bool isWatched(const std::string& streamId) const {
++        auto it = again.find(streamId);
++        return it != again.end() ? it->second : watched.count(streamId) > 0;
++    }
++
++    // ---- Watching something again ----
++    // `title`: how it was opened, "tt..." or the anime itself. `seen`: episodes
++    // of this time already seen.
++    void beginAgain(const std::string& anime, const std::string& title, bool film, int episodes, int seen = 0);
++    void endAgain(const std::string& anime);
++    bool isAgain(const std::string& anime) const { return passes.count(anime) > 0; }
++    bool inAgain(const std::string& streamId) const { return again.count(streamId) > 0; }
++    bool titleAgain(const std::string& title) const;
++    // What the list says, which may have changed on another device.
++    void syncAgain(const std::string& anime, const std::string& title, bool film, bool on, int episodes, int seen);
++
++    // ---- Titles watched without leaving a trace ----
++    bool tracks(const std::string& title) const;
++    void setTracks(const std::string& title, bool on);
 +    void setWatched(const std::string& streamType, const std::string& streamId, bool on, bool played = false);
 +    // Several episodes of one title, in order.
 +    void setWatched(const std::string& streamType, const std::vector<std::string>& ids, bool on);
@@ -1695,6 +1729,22 @@ index db48e0d..44e914e 100644
      void upsert(const ResumeEntry& e);
      void removeId(const std::string& id);
  
++    struct Pass {
++        std::vector<std::string> ids;  // in order; empty: still being looked up
++        std::set<std::string> seen;
++        long begun = 0;
++    };
++    void indexAgain();
++    void finishAgain(const std::string& streamId);
++    bool pushed = false;  // this playback has reached the Stremio account
++    void saveAside() const;
++    std::map<std::string, Pass> passes;         // anime -> this time
++    std::map<std::string, bool> again;          // its episodes -> seen this time
++    std::map<std::string, long> passEnded;      // in this session
++    bool quiet = false;                         // the current title leaves no trace
++    std::map<std::string, double> aside;        // where those stopped
++    std::vector<ResumeEntry> before;            // the current title's entries when it began
++
 +    std::set<std::string> watched;
 +    brls::Event<std::string> finishedEvent;
 +    unsigned versionCounter = 0;
@@ -2217,10 +2267,10 @@ index 0000000..a4e7c42
 +};
 diff --git a/app/include/api/accounts.hpp b/app/include/api/accounts.hpp
 new file mode 100644
-index 0000000..25dc15b
+index 0000000..0f0e3bd
 --- /dev/null
 +++ b/app/include/api/accounts.hpp
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,163 @@
 +/*
 +    Accounts: Stremio and MyAnimeList
 +    Both are linked with a phone and a QR code; the app never sees a password.
@@ -2319,10 +2369,16 @@ index 0000000..25dc15b
 +    int total = 0;       // 0 = unknown
 +    int score = 0;       // 1 to 10, 0 = not rated
 +    std::string started, finished, changed;  // dates
++    bool rewatching = false;  // stays "completed" meanwhile; `watched` counts this time
++    int times = 0;            // seen again, without the first time
 +};
 +void entry(const std::string& id, std::function<void(Entry)> then, stremio::OnError error);
 +void setPlanned(const std::string& id, bool on);
 +void rate(const std::string& id, int score);
++// Watching it again from the start. Stopping halfway leaves it completed and
++// counts nothing; the last episode adds one to the counter.
++void setRewatching(const std::string& id, bool on);
++void setTimes(const std::string& id, int times);
 +// "watching", "plan_to_watch", "on_hold", "dropped", "completed"; "" takes it
 +// off the list. `before`: what the list says now.
 +void setStatus(const std::string& id, const std::string& status, const Entry& before);
@@ -4524,10 +4580,10 @@ index 0000000..5b52d4d
 +}  // namespace subtitles
 diff --git a/app/include/utils/ui_prefs.hpp b/app/include/utils/ui_prefs.hpp
 new file mode 100644
-index 0000000..ace21b2
+index 0000000..bb714e8
 --- /dev/null
 +++ b/app/include/utils/ui_prefs.hpp
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,90 @@
 +/*
 +    Interface preferences, changed on the Customize screen and in the player.
 +    Stored in configDir/ui.json.
@@ -4578,6 +4634,7 @@ index 0000000..ace21b2
 +    std::vector<std::string> autoKept;  // episodes already queued by that
 +    std::vector<int> withoutGenres;  // Discover, anime: MyAnimeList's numbers
 +    bool hideListed = false;  // Discover, anime: leave out what is on the user's list
++    std::vector<std::string> untracked;  // titles watched without leaving a trace
 +    std::map<std::string, std::string> audioBy;  // title -> audio language chosen while watching
 +    std::map<std::string, double> subDelays;     // "title|release" -> seconds
 +    bool verifyTls = true;  // check certificates (accounts always do)
@@ -4598,7 +4655,7 @@ index 0000000..ace21b2
 +    static UiPrefs load();
 +};
 +NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(UiPrefs, posterSize, hero, skipSeconds, autoplay, showHeavy, oneTouch, strip,
-+    audio, subtitles, animations, skipOpening, skipButton, hideSpoilers, subSize, subColor, subPosition, subBox, subForce, continueOpens, onlineSubs, failover, resolution, maxSize, seekSeconds, watchedAt, englishTitles, keepAsks, deleteSeen, spaceLimit, autoKeep, autoKept, withoutGenres, hideListed, audioBy, subDelays, favourites, favouriteSubs, groups, verifyTls, sameLists, toldNoLists, searches, sources);
++    audio, subtitles, animations, skipOpening, skipButton, hideSpoilers, subSize, subColor, subPosition, subBox, subForce, continueOpens, onlineSubs, failover, resolution, maxSize, seekSeconds, watchedAt, englishTitles, keepAsks, deleteSeen, spaceLimit, autoKeep, autoKept, withoutGenres, hideListed, untracked, audioBy, subDelays, favourites, favouriteSubs, groups, verifyTls, sameLists, toldNoLists, searches, sources);
 +
 +inline UiPrefs UiPrefs::load() {
 +    UiPrefs prefs;
@@ -5961,10 +6018,10 @@ index 0000000..89d0ee8
 +    paintStrip(vg, this, x, y, width, height);
 +}
 diff --git a/app/src/activity/stremio_detail.cpp b/app/src/activity/stremio_detail.cpp
-index 4730edf..4285acd 100644
+index 4730edf..b190254 100644
 --- a/app/src/activity/stremio_detail.cpp
 +++ b/app/src/activity/stremio_detail.cpp
-@@ -1,372 +1,449 @@
+@@ -1,372 +1,540 @@
 -/*
 -    Stremio movie detail screen -- implementation.
 -
@@ -6226,7 +6283,6 @@ index 4730edf..4285acd 100644
 +    this->btnPlan->setVisibility(brls::Visibility::GONE);
 +    buttons->addView(this->btnPlan);
 +    this->btnLibrary = makeButton("", false, [this]() { this->toggleLibrary(); }, &this->lblLibrary);
-+    buttons->addView(this->btnLibrary);
 +
 +    this->window = new Window();
 +    this->window->setMarginTop(26);
@@ -6299,6 +6355,7 @@ index 4730edf..4285acd 100644
 +    });
 +    this->btnOrder->setVisibility(brls::Visibility::GONE);
 +    low->addView(this->btnOrder);
++    low->addView(this->btnLibrary);
 +    info->addView(low);
 +
 +    this->labelCast = label(18, TEXT_DIM, 22);
@@ -6462,7 +6519,8 @@ index 4730edf..4285acd 100644
 +        if (seasons.size() > 1) facts.push_back(fmt::format("{} ", seasons.size()) + tr("seasons", "temporadas"));
 +        facts.push_back(fmt::format("{} ", this->episodes.episodes->size()) + tr("episodes", "episódios"));
      }
-+    this->labelMeta->setText(join(facts));
++    this->facts = join(facts);
++    this->showFacts();
 +    this->labelGenres->setText(join(std::vector<std::string>(
 +        meta.genres.begin(), meta.genres.begin() + std::min<size_t>(meta.genres.size(), 5))));
 +
@@ -6495,6 +6553,7 @@ index 4730edf..4285acd 100644
 -    if (!meta.director.empty()) {
 -        this->labelDirector->setText("Directed by " + join(meta.director));
 -        this->labelDirector->setVisibility(brls::Visibility::VISIBLE);
++    if (!this->picked.empty()) return this->picked;
 +    // Not every episode is known: the nearest one before it that is.
 +    for (size_t i = this->episodes.index + 1; i-- > 0;) {
 +        auto it = this->crosswalk.find(this->episodes.episodes->at(i).id);
@@ -6544,11 +6603,10 @@ index 4730edf..4285acd 100644
 +    this->anime = this->animeNow();
 +    this->seasonTag.clear();
 +    if (this->isSeries() && !this->crosswalk.empty()) {
-+        std::set<std::string> titles;
-+        for (auto& e : this->crosswalk)
-+            if (e.first.find(":0:") == std::string::npos) titles.insert(accounts::titleOf(e.second));
-+        if (titles.size() > 1)
-+            this->seasonTag = tr(" (S", " (T") + std::to_string(this->episodes.episodes->at(this->episodes.index).season) + ")";
++        auto all = this->seasons();
++        if (all.size() > 1)
++            for (auto& s : all)
++                if (s.first == this->anime) this->seasonTag = " (" + s.second + ")";
      }
 -    this->fetching = true;
 -    brls::Application::notify("Finding streams…");
@@ -6573,6 +6631,14 @@ index 4730edf..4285acd 100644
 +            if (asked != this->anime) return;  // moved on to another season
 +            this->plan = e;
 +            this->planKnown = true;
++            ResumeTracker::instance().syncAgain(this->anime, this->playedAs(), !this->isSeries(), e.rewatching, e.total, e.watched);
++            // Just begun: the list may not have heard yet.
++            if (e.status == "completed" && ResumeTracker::instance().isAgain(this->anime)) {
++                this->plan.rewatching = true;
++                this->plan.watched = this->seenAgain(e.rewatching ? e.watched : 0);
+             }
+-            ResumeEntry key{usedType, this->item.id, this->item.name, this->item.poster};
+-            brls::Application::pushActivity(new brls::Activity(new StreamPicker(name, r.streams, key)));
 +            // Seen on another device, or marked by hand on the site.
 +            if (this->isSeries()) {
 +                ResumeTracker::Batch batch;
@@ -6582,9 +6648,7 @@ index 4730edf..4285acd 100644
 +                }
 +                if (!this->episodes.episodes->empty())
 +                    catch_up::check(accounts::titleOf(this->episodes.episodes->front().id), accounts::unixTime(e.changed));
-             }
--            ResumeEntry key{usedType, this->item.id, this->item.name, this->item.poster};
--            brls::Application::pushActivity(new brls::Activity(new StreamPicker(name, r.streams, key)));
++            }
 +            this->updatePlan();
          },
          [ASYNC_TOKEN](const std::string& e) {
@@ -6626,12 +6690,15 @@ index 4730edf..4285acd 100644
 +    std::string text = s.empty() ? "+  MyAnimeList"
 +        : s == "plan_to_watch"   ? "✔  Plan to Watch"
 +        : s == "watching"        ? "Watching"
++        : this->plan.rewatching  ? tr("Rewatching", "A rever") + fmt::format(" {}", this->plan.watched) +
++                (this->plan.total > 0 ? fmt::format("/{}", this->plan.total) : "")
 +        : s == "completed"       ? tr("✔  Completed", "✔  Completo")
 +        : s == "on_hold"         ? "On Hold"
 +                                 : "Dropped";
 +    if (s != "plan_to_watch" && s != "" && s != "completed" && this->plan.watched > 0)
 +        text += fmt::format(" {}", this->plan.watched) + (this->plan.total > 0 ? fmt::format("/{}", this->plan.total) : "");
 +    if (this->plan.score > 0 && !s.empty()) text += fmt::format("  ★ {}", this->plan.score);
++    this->showFacts();
 +    this->lblPlan->setText(text + this->seasonTag);
 +    this->btnPlan->setVisibility(brls::Visibility::VISIBLE);
 +}
@@ -6646,24 +6713,98 @@ index 4730edf..4285acd 100644
 +    ResumeTracker::instance().forget(accounts::titleOf(this->episodes.episodes->front().id));
 +}
 +
++// Episodes seen this time; `otherwise`: not known here yet.
++int StremioDetail::seenAgain(int otherwise) const {
++    auto& tracker = ResumeTracker::instance();
++    if (!this->isSeries() || !tracker.titleAgain(this->playedAs())) return otherwise;
++    int seen = 0;
++    for (auto& v : *this->episodes.episodes)
++        if (tracker.isWatched(v.id)) seen = std::max(seen, this->numberInAnime(v));
++    return seen;
++}
++
++// The title its episodes belong to.
++std::string StremioDetail::playedAs() const {
++    return this->isSeries() ? accounts::titleOf(this->episodes.episodes->front().id) : this->item.id;
++}
++
++void StremioDetail::showFacts() {
++    std::string again = this->planKnown && this->plan.times > 0 ? tr("rewatched ", "revisto ") + fmt::format("{}x", this->plan.times) : "";
++    this->labelMeta->setText(join({this->facts, again,
++        ResumeTracker::instance().tracks(this->playedAs()) ? "" : tr("not tracked", "sem registo")}));
++}
++
++// Every anime the title is made of, in order, and what to call it: "T3", or
++// "T3 E13+" for the second half of a season that MyAnimeList splits.
++std::vector<std::pair<std::string, std::string>> StremioDetail::seasons() const {
++    std::vector<std::pair<std::string, std::string>> all;
++    if (!this->isSeries()) return all;
++    for (auto& v : *this->episodes.episodes) {
++        auto it = this->crosswalk.find(v.id);
++        if (v.season == 0 || it == this->crosswalk.end()) continue;
++        std::string anime = accounts::titleOf(it->second);
++        if (std::any_of(all.begin(), all.end(), [&](const std::pair<std::string, std::string>& s) { return s.first == anime; })) continue;
++        all.push_back({anime, tr("S", "T") + std::to_string(v.season) + (v.episode > 1 ? fmt::format(" E{}+", v.episode) : "")});
++    }
++    return all;
++}
++
++void StremioDetail::chooseSeason() {
++    auto all = this->seasons();
++    std::vector<std::string> names;
++    int now = 0;
++    for (size_t i = 0; i < all.size(); i++) {
++        names.push_back(all[i].second);
++        if (all[i].first == this->anime) now = (int)i;
++    }
++    auto* list = new brls::Dropdown(tr("Season on MyAnimeList", "Temporada no MyAnimeList"), names, [](int) {}, now,
++        [this, alive = this->alive, all, now](int row) {
++            if (!*alive || row < 0 || row == now) return;
++            this->picked = all[row].first;
++            this->loadPlan();
++        });
++    brls::Application::pushActivity(new brls::Activity(list), stremio_theme::transition());
++}
++
 +void StremioDetail::openList() {
-+    openMalPanel(this->anime, this->item.name, this->plan, [this, alive = this->alive](accounts::mal::Entry now) {
++    auto all = this->seasons();
++    bool several = all.size() > 1;
++    std::string season;
++    for (auto& s : all)
++        if (s.first == this->anime) season = s.second;
++    stremio::Meta played = this->item;
++    played.id = this->playedAs();
++    openMalPanel(this->anime, played, this->plan, [this, alive = this->alive](accounts::mal::Entry now) {
 +        if (!*alive) return;
 +        if (now.status == "completed" && this->plan.status != "completed") this->markCompleted();
 +        this->plan = now;
++        this->wasAgain.clear();
 +        if (now.status == "dropped")
 +            if (const ResumeEntry* e = ResumeTracker::instance().entryOf(accounts::titleOf(this->item.id)))
 +                ResumeTracker::instance().remove(std::string(e->streamId));
 +        this->updatePlan();
-+    });
++    }, season, several ? std::function<void()>([this, alive = this->alive]() {
++        if (*alive) this->chooseSeason();
++    }) : nullptr);
 +}
 +
 +void StremioDetail::updateButtons() {
 +    auto& tracker = ResumeTracker::instance();
++    if (this->seenVersion != tracker.version()) this->picked.clear();  // on to what is being watched
 +    this->seenVersion = tracker.version();
 +    this->lblLibrary->setText(Favourites::instance().contains(this->item.id) ? tr("✔  Library", "✔  Biblioteca")
 +                                                                             : tr("+  Library", "+  Biblioteca"));
 +    if (this->loading) return;
++    this->showFacts();
++    // The last episode of this time has just been seen.
++    bool again = this->planKnown && tracker.isAgain(this->anime);
++    if (this->planKnown && this->plan.rewatching && this->wasAgain == this->anime && !again) {
++        this->plan.rewatching = false;
++        this->plan.times++;
++        this->plan.watched = this->plan.total;
++        this->updatePlan();
++    }
++    this->wasAgain = again ? this->anime : "";
 +    this->btnEpisodes->setVisibility(this->isSeries() ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
 +    if (!this->isSeries()) {
 +        this->lblPlay->setText(tracker.progressOf(this->item.id) > 0 ? tr("▶  Continue", "▶  Continuar")
@@ -6678,6 +6819,13 @@ index 4730edf..4285acd 100644
 +    // What was just watched or marked is on its way to the list.
 +    if (this->planKnown && this->isSeries()) {
 +        int seen = this->plan.watched;
++        if (this->plan.rewatching && again) {
++            int now = this->seenAgain(seen);
++            if (now != seen) {
++                this->plan.watched = now;
++                this->updatePlan();
++            }
++        }
 +        for (auto& v : list)
 +            if (tracker.isWatched(v.id)) seen = std::max(seen, this->numberInAnime(v));
 +        if (seen > this->plan.watched && this->plan.status != "completed") {
@@ -9198,10 +9346,10 @@ index 0000000..e7fd52e
 +}
 diff --git a/app/src/activity/stremio_menu.cpp b/app/src/activity/stremio_menu.cpp
 new file mode 100644
-index 0000000..6d318b0
+index 0000000..dad6c53
 --- /dev/null
 +++ b/app/src/activity/stremio_menu.cpp
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,343 @@
 +/*
 +    Quick menu of a poster -- implementation.
 +*/
@@ -9259,13 +9407,27 @@ index 0000000..6d318b0
 +        stremio::metaBase(item.id) + "/meta/" + item.type + "/" + item.id + ".json");
 +}
 +
++PanelRow trackRow(const std::string& id) {
++    bool on = ResumeTracker::instance().tracks(accounts::titleOf(id));
++    return {on ? tr("Watch without tracking", "Ver sem registar") : tr("Track it again", "Voltar a registar"),
++        on ? tr("Nothing changes on MyAnimeList or Stremio", "Nada muda no MyAnimeList nem no Stremio")
++           : tr("What you watch of it counts again", "O que vires volta a contar")};
++}
++
++void toggleTracks(const std::string& id) {
++    std::string title = accounts::titleOf(id);
++    bool on = !ResumeTracker::instance().tracks(title);
++    ResumeTracker::instance().setTracks(title, on);
++    brls::Application::notify(on ? tr("Tracked again", "Volta a ser registado") : tr("Nothing you watch of it is tracked", "Nada do que vires fica registado"));
++}
++
 +class MalPanel : public SidePanel {
 +public:
-+    MalPanel(const std::string& anime, const std::string& name, const accounts::mal::Entry& entry,
-+        std::function<void(accounts::mal::Entry)> changed)
-+        : anime(anime), entry(entry), changed(std::move(changed)) {
++    MalPanel(const std::string& anime, const stremio::Meta& item, const accounts::mal::Entry& entry,
++        std::function<void(accounts::mal::Entry)> changed, const std::string& season, std::function<void()> otherSeason)
++        : anime(anime), season(season), item(item), entry(entry), changed(std::move(changed)), otherSeason(std::move(otherSeason)) {
 +        auto* title = new brls::Label();
-+        title->setText("MyAnimeList  ·  " + clamp(name, 40));
++        title->setText("MyAnimeList  ·  " + clamp(item.name, 40));
 +        title->setFontSize(22);
 +        title->setTextColor(TEXT);
 +        title->setIsWrapping(true);
@@ -9285,13 +9447,15 @@ index 0000000..6d318b0
 +        auto changed = this->changed;
 +        for (auto& s : all) {
 +            bool on = entry.status == s.first;
-+            std::string seen = on && entry.watched > 0 ? fmt::format("{}/{} ", entry.watched, entry.total > 0 ? std::to_string(entry.total) : "?") + tr("episodes", "episódios") : "";
++            std::string seen = on && (entry.watched > 0 || entry.rewatching) ? fmt::format("{}/{} ", entry.watched, entry.total > 0 ? std::to_string(entry.total) : "?") + tr("episodes", "episódios") : "";
 +            rows.push_back({(on ? "✔  " : "") + std::string(s.second), seen});
 +            acts.push_back([anime, entry, changed, to = std::string(s.first), name = std::string(s.second)]() {
 +                if (to == entry.status) return;
 +                accounts::mal::setStatus(anime, to, entry);
++                ResumeTracker::instance().endAgain(anime);
 +                auto now = entry;
 +                now.status = to;
++                now.rewatching = false;
 +                brls::Application::notify("MyAnimeList: " + name);
 +                changed(now);
 +            });
@@ -9299,6 +9463,29 @@ index 0000000..6d318b0
 +        if (!entry.status.empty()) {
 +            rows.push_back({tr("Score", "Nota"), "", false, false, entry.score > 0 ? std::to_string(entry.score) : tr("None", "Sem nota")});
 +            acts.push_back([this]() { this->rate(); });
++            if (entry.status == "completed") {
++                bool on = entry.rewatching;
++                rows.push_back({on ? tr("Stop rewatching", "Parar de rever") : tr("Rewatch from the start", "Rever desde o início"),
++                    on ? tr("Back to completed, without counting this time", "Volta a completo, sem contar esta vez")
++                       : tr("The last episode adds 1 to the counter", "No último episódio soma 1 ao contador")});
++                acts.push_back([anime, entry, changed, on, item = this->item]() {
++                    auto now = entry;
++                    now.rewatching = !on;
++                    now.watched = on ? entry.total : 0;
++                    accounts::mal::setRewatching(anime, !on);
++                    auto& tracker = ResumeTracker::instance();
++                    if (on) {
++                        tracker.endAgain(anime);
++                    } else {
++                        tracker.setTracks(accounts::titleOf(item.id), true);
++                        tracker.beginAgain(anime, item.id, item.type == "movie", entry.total > 0 ? entry.total : entry.watched);
++                    }
++                    brls::Application::notify(on ? tr("No longer rewatching", "Já não estás a rever") : tr("Rewatching from episode 1", "A rever desde o episódio 1"));
++                    changed(now);
++                });
++                rows.push_back({tr("Times rewatched", "Vezes revisto"), "", false, false, std::to_string(entry.times)});
++                acts.push_back([this]() { this->count(); });
++            }
 +            rows.push_back({tr("Take off the list", "Tirar da lista"), tr("Its progress and score there go too", "Perde-se lá o progresso e a nota")});
 +            acts.push_back([anime, entry, changed]() {
 +                auto* dialog = new brls::Dialog(tr("Take it off your list on MyAnimeList? Its progress, dates and score there are lost.",
@@ -9313,7 +9500,28 @@ index 0000000..6d318b0
 +                dialog->open();
 +            });
 +        }
++        if (this->otherSeason) {
++            rows.push_back({tr("Another season", "Outra temporada"), tr("This one: ", "Esta: ") + this->season});
++            acts.push_back(this->otherSeason);
++        }
++        rows.push_back(trackRow(this->item.id));
++        acts.push_back([id = this->item.id]() { toggleTracks(id); });
 +        this->fill(std::move(rows), focus, [acts](size_t i) { acts[i](); });
++    }
++
++    void count() {
++        std::vector<std::string> names;
++        for (int i = 0; i <= std::max(20, this->entry.times + 5); i++) names.push_back(std::to_string(i));
++        int now = this->entry.times;
++        auto* list = new brls::Dropdown(tr("Times rewatched, without the first", "Vezes revisto, sem contar a primeira"), names,
++            [](int) {}, now, [this, now](int row) {
++                if (row < 0 || row == now) return;
++                this->entry.times = row;
++                accounts::mal::setTimes(this->anime, row);
++                this->changed(this->entry);
++                this->show(7);
++            });
++        brls::Application::pushActivity(new brls::Activity(list), transition());
 +    }
 +
 +    void rate() {
@@ -9331,9 +9539,11 @@ index 0000000..6d318b0
 +        brls::Application::pushActivity(new brls::Activity(list), transition());
 +    }
 +
-+    std::string anime;
++    std::string anime, season;
++    stremio::Meta item;
 +    accounts::mal::Entry entry;
 +    std::function<void(accounts::mal::Entry)> changed;
++    std::function<void()> otherSeason;
 +};
 +
 +// Given up: it has no place in Continue Watching.
@@ -9343,7 +9553,7 @@ index 0000000..6d318b0
 +
 +class QuickMenu : public SidePanel {
 +public:
-+    explicit QuickMenu(const stremio::Meta& item) : item(item) {
++    explicit QuickMenu(const stremio::Meta& item) : item(item), played(item) {
 +        auto* title = new brls::Label();
 +        title->setText(clamp(item.name, 60));
 +        title->setFontSize(24);
@@ -9376,7 +9586,21 @@ index 0000000..6d318b0
 +                    if (*alive) this->show(this->focused());
 +                });
 +        };
-+        if (stremio::isAnimeId(item.id))
++        if (item.id.rfind("mal:", 0) == 0) {
++            // It is played, and remembered, under its other number.
++            auto go = [this, alive, known](const std::string& id, const std::string& type) {
++                if (!*alive) return;
++                if (id.rfind("kitsu:", 0) == 0) {
++                    accounts::mal::remember(this->item.id.substr(4), id);
++                    this->played.id = id;
++                    if (type == "movie" || type == "series") this->played.type = type;
++                    this->show(this->focused());
++                }
++                known(this->item.id);
++            };
++            stremio::getJSON<stremio::MetaResult>([go](stremio::MetaResult r) { go(r.meta.id, r.meta.type); },
++                [go](const std::string&) { go("", ""); }, stremio::metaBase(item.id) + "/meta/" + item.type + "/" + item.id + ".json");
++        } else if (stremio::isAnimeId(item.id))
 +            known(item.id);
 +        else if (item.type == "movie")
 +            anime_ids::video(item.id, known);
@@ -9424,8 +9648,8 @@ index 0000000..6d318b0
 +                                                      : tr("Added to Plan to Watch", "Adicionado ao Plan to Watch"));
 +                });
 +            if (!e.status.empty())
-+                add(tr("Status and score", "Estado e nota"), "MyAnimeList", [anime, e, m]() {
-+                    openMalPanel(anime, m.name, e, [m](accounts::mal::Entry now) {
++                add(tr("Status and score", "Estado e nota"), "MyAnimeList", [anime, e, m = this->played]() {
++                    openMalPanel(anime, m, e, [m](accounts::mal::Entry now) {
 +                        if (now.status == "dropped") dropFromContinue(accounts::titleOf(m.id));
 +                    });
 +                });
@@ -9447,10 +9671,14 @@ index 0000000..6d318b0
 +        if (!anime.empty())
 +            add(tr("More like this", "Mais como este"), "",
 +                [m, anime]() { openPage(new StremioDiscover(catalog::like(anime), m.name)); });
++        if (this->played.id.rfind("mal:", 0) != 0) {
++            auto track = trackRow(this->played.id);
++            add(track.name, track.detail, [id = this->played.id]() { toggleTracks(id); });
++        }
 +        this->fill(std::move(rows), std::min(focus, acts.size() - 1), [acts](size_t i) { acts[i](); });
 +    }
 +
-+    stremio::Meta item;
++    stremio::Meta item, played;
 +    std::string anime;  // "" = not one, or not known yet
 +    accounts::mal::Entry entry;
 +    bool listed = false;
@@ -9459,9 +9687,9 @@ index 0000000..6d318b0
 +
 +}  // namespace
 +
-+void openMalPanel(const std::string& anime, const std::string& title, const accounts::mal::Entry& entry,
-+    std::function<void(accounts::mal::Entry)> changed) {
-+    SidePanel::open(new MalPanel(anime, title, entry, std::move(changed)));
++void openMalPanel(const std::string& anime, const stremio::Meta& item, const accounts::mal::Entry& entry,
++    std::function<void(accounts::mal::Entry)> changed, const std::string& season, std::function<void()> otherSeason) {
++    SidePanel::open(new MalPanel(anime, item, entry, std::move(changed), season, std::move(otherSeason)));
 +}
 +
 +void openQuickMenu(const stremio::Meta& item) { SidePanel::open(new QuickMenu(item)); }
@@ -9989,10 +10217,10 @@ index 0000000..bc563de
 +}
 diff --git a/app/src/activity/stremio_player_menu.cpp b/app/src/activity/stremio_player_menu.cpp
 new file mode 100644
-index 0000000..f7e89cb
+index 0000000..ae6c467
 --- /dev/null
 +++ b/app/src/activity/stremio_player_menu.cpp
-@@ -0,0 +1,713 @@
+@@ -0,0 +1,744 @@
 +/*
 +    Settings of the player -- implementation.
 +*/
@@ -10364,9 +10592,29 @@ index 0000000..f7e89cb
 +    return c;
 +}
 +
++namespace {
++// Up and down stay on the side, − or +, the cursor was last on.
++class AdjustRow : public brls::Box {
++public:
++    explicit AdjustRow(std::shared_ptr<int> side) : brls::Box(brls::Axis::ROW), side(std::move(side)) {}
++    brls::View* getDefaultFocus() override {
++        return this->buttons.size() == 2 ? this->buttons[*this->side]->getDefaultFocus() : brls::Box::getDefaultFocus();
++    }
++    void onChildFocusGained(brls::View* child, brls::View* focused) override {
++        for (size_t i = 0; i < this->buttons.size(); i++)
++            if (this->buttons[i] == child) *this->side = (int)i;
++        brls::Box::onChildFocusGained(child, focused);
++    }
++    std::vector<brls::Box*> buttons;
++
++private:
++    std::shared_ptr<int> side;
++};
++}  // namespace
++
 +void PlayerMenu::adjust(
 +    brls::Box* to, const std::string& name, std::function<std::string()> value, std::function<void(int)> change) {
-+    auto* row = new brls::Box(brls::Axis::ROW);
++    auto* row = new AdjustRow(this->side);
 +    row->setAlignItems(brls::AlignItems::CENTER);
 +    row->setMarginBottom(10);
 +    auto* text = new brls::Box(brls::Axis::COLUMN);
@@ -10394,6 +10642,7 @@ index 0000000..f7e89cb
 +        button->setJustifyContent(brls::JustifyContent::CENTER);
 +        button->setMarginRight(8);
 +        row->addView(button);
++        row->buttons.push_back(button);
 +    }
 +    to->addView(row);
 +}
@@ -10663,7 +10912,17 @@ index 0000000..f7e89cb
 +    std::vector<PanelRow> rows;
 +    auto options = ui_options::inPlayer();
 +    for (auto& o : options) rows.push_back({o.name, o.detail, false, false, o.value()});
-+    fillPanelList(this->recycler, std::move(rows), focus, [this, options](size_t index) {
++    std::string title = accounts::titleOf(this->host.videoId);
++    bool tracks = ResumeTracker::instance().tracks(title);
++    rows.push_back({tr("Keep track of this title", "Registar este título"),
++        tr("On MyAnimeList and Stremio", "No MyAnimeList e no Stremio"),
++        false, false, tracks ? tr("Yes", "Sim") : tr("No", "Não")});
++    fillPanelList(this->recycler, std::move(rows), focus, [this, options, title, tracks](size_t index) {
++        if (index >= options.size()) {
++            ResumeTracker::instance().setTracks(title, !tracks);
++            if (this->page == PLAYBACK) this->showPlayback(index);
++            return;
++        }
 +        options[index].next(UiPrefs::instance());
 +        UiPrefs::instance().save();
 +        this->onOption();
@@ -10707,10 +10966,10 @@ index 0000000..f7e89cb
 +    colour(right, tr("Gamma", "Gama"), "gamma");
 +}
 diff --git a/app/src/activity/stremio_resume.cpp b/app/src/activity/stremio_resume.cpp
-index e1cd1c1..d7c3998 100644
+index e1cd1c1..4ad7f53 100644
 --- a/app/src/activity/stremio_resume.cpp
 +++ b/app/src/activity/stremio_resume.cpp
-@@ -4,6 +4,13 @@
+@@ -4,12 +4,37 @@
  #include "activity/stremio_resume.hpp"
  #include "view/mpv_core.hpp"
  #include "utils/config.hpp"
@@ -10724,7 +10983,31 @@ index e1cd1c1..d7c3998 100644
  
  #include <fstream>
  #include <sys/stat.h>
-@@ -24,12 +31,28 @@ void ResumeTracker::init() {
+ #include <algorithm>
+ #include <ctime>
+ 
++namespace {
++// Tracker addons move an anime back to "watching" for all we know, so one that
++// was completed long ago is left alone.
++void tellTrackers(const std::string& type, const std::string& video) {
++    if (stremio::TRACKER_ADDONS.empty() || !stremio::isAnimeId(video)) return;
++    auto account = accounts::mal::status();
++    if (!account.linked || account.expired) return stremio::reportWatched(type, video);
++    long now = (long)time(nullptr);
++    accounts::mal::entry(
++        accounts::titleOf(video),
++        [type, video, now](accounts::mal::Entry e) {
++            if (e.status == "completed" && now - accounts::unixTime(e.changed) > 3600) return;
++            stremio::reportWatched(type, video);
++        },
++        [type, video](const std::string&) { stremio::reportWatched(type, video); });
++}
++}  // namespace
++
+ ResumeTracker& ResumeTracker::instance() {
+     static ResumeTracker t;
+     return t;
+@@ -24,12 +49,28 @@ void ResumeTracker::init() {
          auto& mpv = MPVCore::instance();
          switch (e) {
          case MpvEventEnum::MPV_LOADED:
@@ -10749,12 +11032,12 @@ index e1cd1c1..d7c3998 100644
 +            }
 +            // Only what plays on counts, not jumps.
 +            double moved = mpv.playback_time - this->lastPosition;
-+            if (moved > 0 && moved < 4) stats::watched(this->current, moved);
++            if (moved > 0 && moved < 4 && !this->quiet) stats::watched(this->current, moved);
 +            this->lastPosition = mpv.playback_time;
              long now = (long)time(nullptr);
              if (now - this->lastTick >= 20) {  // save at most every 20s
                  this->lastTick = now;
-@@ -37,10 +60,20 @@ void ResumeTracker::init() {
+@@ -37,10 +78,20 @@ void ResumeTracker::init() {
              }
              break;
          }
@@ -10777,7 +11060,7 @@ index e1cd1c1..d7c3998 100644
              break;
          default:
              break;
-@@ -50,9 +83,20 @@ void ResumeTracker::init() {
+@@ -50,31 +101,318 @@ void ResumeTracker::init() {
  
  void ResumeTracker::setCurrent(const ResumeEntry& e) {
      this->current = e;
@@ -10793,13 +11076,23 @@ index e1cd1c1..d7c3998 100644
 +    MPVCore::instance().duration = 0;
      this->lastTick = 0;
 +    this->lastPush = (long)time(nullptr);
++    this->pushed = false;
      this->pendingSeek = 0;
-+    this->reported = this->isWatched(e.streamId);
-     for (auto& it : this->items)
-         if (it.streamId == e.streamId) {
-             this->pendingSeek = it.position;
-@@ -60,21 +104,121 @@ void ResumeTracker::setCurrent(const ResumeEntry& e) {
-         }
+-    for (auto& it : this->items)
+-        if (it.streamId == e.streamId) {
+-            this->pendingSeek = it.position;
+-            break;
+-        }
++    std::string title = accounts::titleOf(e.streamId);
++    this->quiet = !this->tracks(title);
++    this->reported = this->quiet || this->isWatched(e.streamId);
++    this->before.clear();
++    for (auto& it : this->items) {
++        if (it.streamId == e.streamId) this->pendingSeek = it.position;
++        if (accounts::titleOf(it.streamId) == title) this->before.push_back(it);
++    }
++    auto stopped = this->aside.find(e.streamId);
++    if (this->quiet && stopped != this->aside.end()) this->pendingSeek = stopped->second;
  }
  
 +void ResumeTracker::setNext(const ResumeEntry& e) { this->next = e; }
@@ -10809,6 +11102,15 @@ index e1cd1c1..d7c3998 100644
 -    if (dur > 0 && pos / dur >= 0.92) {
 +    bool end = this->seenToTheEnd && fire;
 +    if (pos < 60 && !end) return;  // ignore < 1 minute watched
++    if (this->quiet) {
++        if (end || (dur > 0 && pos / dur >= 0.92))
++            this->aside.erase(this->current.streamId);
++        else
++            this->aside[this->current.streamId] = pos;
++        while (this->aside.size() > 200) this->aside.erase(this->aside.begin());
++        if (fire) this->saveAside();
++        return;
++    }
 +    if (end || (dur > 0 && pos / dur >= 0.92)) {
          this->removeId(this->current.streamId);  // finished -> drop
 +        if (fire) {
@@ -10828,6 +11130,7 @@ index e1cd1c1..d7c3998 100644
 +        // On leaving, and now and then so that a crash loses little.
 +        if (fire || e.updated - this->lastPush >= 120) {
 +            this->lastPush = e.updated;
++            this->pushed = true;
 +            accounts::stremioaccount::progress(e);
 +        }
      }
@@ -10863,15 +11166,30 @@ index e1cd1c1..d7c3998 100644
 +}
 +
 +void ResumeTracker::setWatched(const std::string& streamType, const std::string& streamId, bool on, bool played) {
++    if (this->inAgain(streamId)) {
++        // Every list has it as watched already; only MyAnimeList counts again.
++        if (this->again[streamId] == on) return;
++        for (auto& p : this->passes)
++            if (std::find(p.second.ids.begin(), p.second.ids.end(), streamId) != p.second.ids.end())
++                on ? (void)p.second.seen.insert(streamId) : (void)p.second.seen.erase(streamId);
++        this->indexAgain();
++        if (on) {
++            if (played) stats::episode();
++            this->log(streamType, {streamId}, played);
++            accounts::mal::watched(streamId, played);
++            this->finishAgain(streamId);
++        }
++        return this->save();
++    }
 +    if (on) {
 +        if (played && !this->watched.count(streamId)) stats::episode();
 +        if (!this->watched.count(streamId)) this->log(streamType, {streamId}, played);
 +        this->watched.insert(streamId);
 +        if (stremio::isAnimeId(streamId))
-+            stremio::reportWatched(streamType, streamId);
++            tellTrackers(streamType, streamId);
 +        else if (!stremio::TRACKER_ADDONS.empty())
 +            anime_ids::video(streamId, [streamType](std::string video) {
-+                if (!video.empty()) stremio::reportWatched(streamType, video);
++                if (!video.empty()) tellTrackers(streamType, video);
 +            });
 +        accounts::mal::watched(streamId, played);
 +    } else {
@@ -10885,6 +11203,23 @@ index e1cd1c1..d7c3998 100644
 +
 +void ResumeTracker::setWatched(const std::string& streamType, const std::vector<std::string>& ids, bool on) {
 +    if (ids.empty()) return;
++    if (std::any_of(ids.begin(), ids.end(), [this](const std::string& id) { return this->inAgain(id); })) {
++        Batch batch;
++        std::vector<std::string> mine, others;
++        for (auto& id : ids) (this->inAgain(id) ? mine : others).push_back(id);
++        this->setWatched(streamType, others, on);
++        for (auto& p : this->passes)
++            for (auto& id : mine)
++                if (std::find(p.second.ids.begin(), p.second.ids.end(), id) != p.second.ids.end())
++                    on ? (void)p.second.seen.insert(id) : (void)p.second.seen.erase(id);
++        this->indexAgain();
++        if (on) {
++            this->log(streamType, mine, false);
++            accounts::mal::watched(mine.back(), false);
++            this->finishAgain(mine.back());
++        }
++        return this->save();
++    }
 +    if (on) this->log(streamType, ids, false);
 +    for (auto& id : ids) on ? (void)this->watched.insert(id) : (void)this->watched.erase(id);
 +    std::string title = accounts::titleOf(ids.back());
@@ -10893,7 +11228,7 @@ index e1cd1c1..d7c3998 100644
 +    if (!on) return;
 +    // The lists count up to an episode: the last one of each anime is enough.
 +    auto tell = [streamType](const std::string& video) {
-+        stremio::reportWatched(streamType, video);
++        tellTrackers(streamType, video);
 +        accounts::mal::watched(video, false);
 +    };
 +    if (stremio::isAnimeId(title))
@@ -10913,6 +11248,135 @@ index e1cd1c1..d7c3998 100644
 +    catch_up::check(title, (long)time(nullptr));
 +}
 +
++// The last episode ends it.
++void ResumeTracker::finishAgain(const std::string& streamId) {
++    for (auto& p : this->passes)
++        if (!p.second.ids.empty() && p.second.ids.back() == streamId) return this->endAgain(std::string(p.first));
++}
++
++void ResumeTracker::beginAgain(const std::string& anime, const std::string& title, bool film, int episodes, int seen) {
++    auto& pass = this->passes[anime];
++    pass = Pass();
++    pass.begun = (long)time(nullptr);
++    long begun = pass.begun;
++    auto fill = [this, anime, seen, begun](const std::vector<std::string>& ids) {
++        auto it = this->passes.find(anime);
++        if (it == this->passes.end() || it->second.begun != begun || !it->second.ids.empty() || ids.empty()) return;
++        it->second.ids = ids;
++        for (size_t i = 0; i < ids.size(); i++) {
++            this->watched.insert(ids[i]);
++            if ((int)i < seen) it->second.seen.insert(ids[i]);
++            if (seen <= 0) this->removeId(ids[i]);  // from the start
++        }
++        this->indexAgain();
++        this->save();
++        this->changedEvent.fire();
++    };
++    if (film) return fill({title});
++    if (stremio::isAnimeId(title)) {
++        std::vector<std::string> ids;
++        for (int i = 1; i <= episodes; i++) ids.push_back(title + ":" + std::to_string(i));
++        return fill(ids);
++    }
++    this->save();
++    anime_ids::episodes(title, [anime, fill](std::map<std::string, std::string> all) {
++        std::map<int, std::string> found;
++        for (auto& e : all)
++            if (accounts::titleOf(e.second) == anime && e.second.size() > anime.size())
++                found[std::atoi(e.second.c_str() + anime.size() + 1)] = e.first;
++        std::vector<std::string> ids;
++        for (auto& f : found) ids.push_back(f.second);
++        fill(ids);
++    });
++}
++
++void ResumeTracker::endAgain(const std::string& anime) {
++    if (!this->passes.erase(anime)) return;
++    this->passEnded[anime] = (long)time(nullptr);
++    this->indexAgain();
++    this->save();
++}
++
++void ResumeTracker::syncAgain(
++    const std::string& anime, const std::string& title, bool film, bool on, int episodes, int seen) {
++    if (accounts::pendingChanges() > 0) return;  // the list does not know yet
++    long now = (long)time(nullptr);
++    auto it = this->passes.find(anime);
++    if (it == this->passes.end()) {
++        auto ended = this->passEnded.find(anime);
++        if (on && (ended == this->passEnded.end() || now - ended->second > 120))
++            this->beginAgain(anime, title, film, episodes, seen);
++    } else if (now - it->second.begun < 120) {
++        return;
++    } else if (!on) {
++        this->endAgain(anime);
++    } else if (it->second.ids.empty()) {
++        this->beginAgain(anime, title, film, episodes, seen);
++    } else {
++        size_t had = it->second.seen.size();
++        for (size_t i = 0; i < it->second.ids.size() && (int)i < seen; i++) it->second.seen.insert(it->second.ids[i]);
++        if (it->second.seen.size() == had) return;
++        this->indexAgain();
++        this->save();
++    }
++}
++
++bool ResumeTracker::titleAgain(const std::string& title) const {
++    for (auto& p : this->passes)
++        if (!p.second.ids.empty() && accounts::titleOf(p.second.ids.front()) == title) return true;
++    return false;
++}
++
++void ResumeTracker::indexAgain() {
++    this->again.clear();
++    for (auto& p : this->passes)
++        for (auto& id : p.second.ids) this->again[id] = p.second.seen.count(id) > 0;
++}
++
++bool ResumeTracker::tracks(const std::string& title) const {
++    auto& off = UiPrefs::instance().untracked;
++    return std::find(off.begin(), off.end(), title) == off.end();
++}
++
++void ResumeTracker::setTracks(const std::string& title, bool on) {
++    if (this->tracks(title) == on) return;
++    auto& prefs = UiPrefs::instance();
++    if (on)
++        prefs.untracked.erase(std::remove(prefs.untracked.begin(), prefs.untracked.end(), title), prefs.untracked.end());
++    else
++        prefs.untracked.push_back(title);
++    prefs.save();
++    if (this->hasCurrent && accounts::titleOf(this->current.streamId) == title) {
++        this->quiet = !on;
++        this->reported = !on || this->isWatched(this->current.streamId);
++        // Back to how it was before this was opened.
++        if (!on) {
++            ResumeEntry now = this->current;
++            this->items.erase(std::remove_if(this->items.begin(), this->items.end(),
++                                  [&](const ResumeEntry& x) { return accounts::titleOf(x.streamId) == title; }),
++                this->items.end());
++            this->items.insert(this->items.end(), this->before.begin(), this->before.end());
++            if (this->pushed) {
++                if (const ResumeEntry* old = this->entryOf(title)) {
++                    ResumeEntry back = *old;
++                    back.updated = (long)time(nullptr);  // the account keeps the latest
++                    accounts::stremioaccount::progress(back);
++                } else {
++                    accounts::stremioaccount::cleared(now);
++                }
++                this->pushed = false;
++            }
++            this->changedEvent.fire();
++        }
++    }
++    this->save();
++}
++
++void ResumeTracker::saveAside() const {
++    std::ofstream out(AppConfig::instance().configDir() + "/aside.json");
++    if (out.is_open()) out << nlohmann::json(this->aside).dump();
++}
++
 +double ResumeTracker::progressOf(const std::string& streamId) const {
 +    for (auto& it : this->items)
 +        if (it.streamId == streamId && it.duration > 0) return it.position / it.duration;
@@ -10922,7 +11386,7 @@ index e1cd1c1..d7c3998 100644
  void ResumeTracker::upsert(const ResumeEntry& e) {
      for (auto& it : this->items)
          if (it.streamId == e.streamId) {
-@@ -91,43 +235,53 @@ void ResumeTracker::removeId(const std::string& id) {
+@@ -91,43 +429,53 @@ void ResumeTracker::removeId(const std::string& id) {
  }
  
  void ResumeTracker::remove(const std::string& streamId) {
@@ -11003,7 +11467,7 @@ index e1cd1c1..d7c3998 100644
  void ResumeTracker::load() {
      try {
          std::ifstream in(AppConfig::instance().configDir() + "/resume.json");
-@@ -136,6 +290,12 @@ void ResumeTracker::load() {
+@@ -136,6 +484,22 @@ void ResumeTracker::load() {
              in >> j;
              this->items = j.get<std::vector<ResumeEntry>>();
          }
@@ -11013,10 +11477,20 @@ index e1cd1c1..d7c3998 100644
 +            seen >> j;
 +            this->watched = j.get<std::set<std::string>>();
 +        }
++        std::ifstream stopped(AppConfig::instance().configDir() + "/aside.json");
++        if (stopped.is_open()) this->aside = nlohmann::json::parse(stopped).get<std::map<std::string, double>>();
++        std::ifstream over(AppConfig::instance().configDir() + "/again.json");
++        if (over.is_open()) {
++            nlohmann::json j = nlohmann::json::parse(over);
++            for (auto& p : j.items())
++                this->passes[p.key()] = {p.value().at("ids").get<std::vector<std::string>>(),
++                    p.value().at("seen").get<std::set<std::string>>(), p.value().at("begun").get<long>()};
++            this->indexAgain();
++        }
      } catch (const std::exception& e) {
          brls::Logger::warning("Resume load: {}", e.what());
          this->items.clear();
-@@ -143,6 +303,9 @@ void ResumeTracker::load() {
+@@ -143,6 +507,9 @@ void ResumeTracker::load() {
  }
  
  void ResumeTracker::save() {
@@ -11026,12 +11500,17 @@ index e1cd1c1..d7c3998 100644
      std::string dir = AppConfig::instance().configDir();
      ::mkdir(dir.c_str(), 0777);
      try {
-@@ -151,6 +314,8 @@ void ResumeTracker::save() {
+@@ -151,6 +518,13 @@ void ResumeTracker::save() {
              nlohmann::json j = this->items;
              out << j.dump(2);
          }
 +        std::ofstream seen(dir + "/watched.json");
 +        if (seen.is_open()) seen << nlohmann::json(this->watched).dump();
++        nlohmann::json over = nlohmann::json::object();
++        for (auto& p : this->passes)
++            over[p.first] = {{"ids", p.second.ids}, {"seen", p.second.seen}, {"begun", p.second.begun}};
++        std::ofstream again(dir + "/again.json");
++        if (again.is_open()) again << over.dump();
      } catch (const std::exception& e) {
          brls::Logger::warning("Resume save: {}", e.what());
      }
@@ -13474,7 +13953,7 @@ index 0000000..3387369
 +    paintStrip(vg, this, x, y, width, height);
 +}
 diff --git a/app/src/activity/stremio_streams.cpp b/app/src/activity/stremio_streams.cpp
-index abe5550..ad6737c 100644
+index abe5550..245499d 100644
 --- a/app/src/activity/stremio_streams.cpp
 +++ b/app/src/activity/stremio_streams.cpp
 @@ -1,8 +1,7 @@
@@ -13487,7 +13966,7 @@ index abe5550..ad6737c 100644
  */
  #include "activity/stremio_streams.hpp"
  #include "activity/stremio_resume.hpp"
-@@ -10,170 +9,574 @@
+@@ -10,170 +9,583 @@
  #include "view/svg_image.hpp"
  #include "view/mpv_core.hpp"
  #include "tab/remote_view.hpp"
@@ -13895,7 +14374,12 @@ index abe5550..ad6737c 100644
 +    auto& all = *this->episodes;
 +    size_t next = 0;
 +    bool started = false;
++    // Watching one season again: the others, all seen, do not count.
++    bool again = std::any_of(all.begin(), all.end(), [&](const stremio::Video& v) { return tracker.inAgain(v.id); });
++    if (again)
++        while (next < all.size() && !tracker.inAgain(all[next].id)) next++;
 +    for (size_t i = 0; i < all.size(); i++) {
++        if (again && !tracker.inAgain(all[i].id)) continue;
 +        if (tracker.isWatched(all[i].id)) {
 +            next = i + 1;
 +            started = true;
@@ -13904,6 +14388,10 @@ index abe5550..ad6737c 100644
 +            started = true;
 +        }
 +    }
++    // Specials come last in the list, but they do not follow the last episode.
++    if (next < all.size() && next > 0 && all[next].season == 0 && all[next - 1].season != 0 &&
++        tracker.progressOf(all[next].id) <= 0)
++        next = all.size();
 +    if (next >= all.size()) {  // all seen
 +        next = 0;
 +        started = false;
@@ -14177,7 +14665,7 @@ index abe5550..ad6737c 100644
      this->recycler = new RecyclingGrid();
      this->recycler->setGrow(1.0f);
      this->recycler->setScrollingIndicatorVisible(false);
-@@ -183,26 +586,469 @@ StreamPicker::StreamPicker(
+@@ -183,26 +595,470 @@ StreamPicker::StreamPicker(
      this->recycler->registerCell("Cell", []() -> RecyclingGridItem* { return new StreamCell(); });
      this->addView(this->recycler);
  
@@ -14379,7 +14867,8 @@ index abe5550..ad6737c 100644
 +        this->ended = false;
 +        // Over: back to where it was started, and on to what comes after it.
 +        ResumeEntry key = this->key;
-+        bool last = this->list.isLast() || isMovie(key.streamId);
++        bool last = (this->list.isLast() || isMovie(key.streamId)) &&
++            ResumeTracker::instance().tracks(accounts::titleOf(key.streamId));
 +        std::string aired = this->list.isLast() ? this->list.episodes->at(this->list.index).released : "";
 +        brls::sync([key, last, aired]() {
 +            auto stack = brls::Application::getActivitiesStack();
@@ -14860,10 +15349,10 @@ index 0000000..ae8d4cf
 +}
 diff --git a/app/src/api/accounts.cpp b/app/src/api/accounts.cpp
 new file mode 100644
-index 0000000..22e2195
+index 0000000..139ad71
 --- /dev/null
 +++ b/app/src/api/accounts.cpp
-@@ -0,0 +1,1369 @@
+@@ -0,0 +1,1408 @@
 +/*
 +    Accounts -- implementation.
 +*/
@@ -15107,7 +15596,7 @@ index 0000000..22e2195
 +
 +mal::Entry malEntry(const std::string& malId) {
 +    auto j = malJson("GET", "/anime/" + malId + "?fields=num_episodes,my_list_status"
-+        "%7Bstatus,score,num_episodes_watched,updated_at,start_date,finish_date%7D");
++        "%7Bstatus,score,num_episodes_watched,updated_at,start_date,finish_date,is_rewatching,num_times_rewatched%7D");
 +    mal::Entry e;
 +    e.total = stremio::jint(j, "num_episodes");
 +    auto s = j.find("my_list_status");
@@ -15118,6 +15607,9 @@ index 0000000..22e2195
 +        e.started = stremio::jstr(*s, "start_date");
 +        e.finished = stremio::jstr(*s, "finish_date");
 +        e.changed = stremio::jstr(*s, "updated_at");
++        auto again = s->find("is_rewatching");
++        e.rewatching = e.status == "completed" && again != s->end() && again->is_boolean() && again->get<bool>();
++        e.times = stremio::jint(*s, "num_times_rewatched");
 +    }
 +    return e;
 +}
@@ -15244,7 +15736,19 @@ index 0000000..22e2195
 +        return;
 +    }
 +    if (job["op"] == "status") {
-+        malJson("PATCH", path, form({{"status", job.value("status", "")}}));
++        malJson("PATCH", path, form({{"status", job.value("status", "")}, {"is_rewatching", now.rewatching ? "false" : ""}}));
++        return;
++    }
++    if (job["op"] == "again") {
++        bool on = job["on"].get<bool>();
++        if (now.status != "completed" || now.rewatching == on) return;
++        malJson("PATCH", path, form({{"status", "completed"}, {"is_rewatching", on ? "true" : "false"},
++                                   {"num_watched_episodes", on ? "0" : now.total > 0 ? std::to_string(now.total) : ""}}));
++        return;
++    }
++    if (job["op"] == "times") {
++        if (now.status.empty()) return;
++        malJson("PATCH", path, form({{"num_times_rewatched", std::to_string(job.value("times", 0))}}));
 +        return;
 +    }
 +    if (job["op"] == "remove") {
@@ -15263,12 +15767,28 @@ index 0000000..22e2195
 +        int from = titleOf(first) == titleOf(job["id"]) && first.size() > titleOf(first).size()
 +            ? std::atoi(first.c_str() + first.rfind(':') + 1) : episode;
 +        if (now.watched != episode || from < 1) return;  // it has moved on since
++        if (now.rewatching) {
++            malJson("PATCH", path, form({{"status", "completed"}, {"is_rewatching", "true"},
++                                       {"num_watched_episodes", std::to_string(from - 1)}}));
++            return;
++        }
++        if (now.status == "completed" && now.times > 0) return;  // finished long before this time
 +        malJson("PATCH", path, form({{"status", from > 1 ? "watching" : "plan_to_watch"},
 +                                   {"num_watched_episodes", std::to_string(from - 1)}}));
 +        return;
 +    }
 +    // A number past the end means the two sites split the seasons differently.
 +    if (now.total > 0 && episode > now.total) return;
++    if (now.rewatching) {  // the dates are those of the first time
++        if (now.total > 0 && episode == now.total)
++            malJson("PATCH", path, form({{"status", "completed"}, {"is_rewatching", "false"},
++                                       {"num_watched_episodes", std::to_string(now.total)},
++                                       {"num_times_rewatched", std::to_string(now.times + 1)}}));
++        else if (episode > now.watched)
++            malJson("PATCH", path, form({{"status", "completed"}, {"is_rewatching", "true"},
++                                       {"num_watched_episodes", std::to_string(episode)}}));
++        return;
++    }
 +    if (now.status != "completed" && episode > now.watched)
 +        malJson("PATCH", path,
 +            form({{"status", now.total > 0 && episode == now.total ? "completed" : "watching"},
@@ -16032,6 +16552,14 @@ index 0000000..22e2195
 +
 +void rate(const std::string& id, int score) {
 +    enqueue("mal", "rate|" + id, {{"op", "rate"}, {"id", id}, {"score", score}});
++}
++
++void setRewatching(const std::string& id, bool on) {
++    enqueue("mal", "again|" + id, {{"op", "again"}, {"id", id}, {"on", on}});
++}
++
++void setTimes(const std::string& id, int times) {
++    enqueue("mal", "times|" + id, {{"op", "times"}, {"id", id}, {"times", times}});
 +}
 +
 +void planned(std::function<void(std::vector<Planned>)> then, stremio::OnError error) {
@@ -17400,7 +17928,7 @@ index 0000000..d2eeebc
 +}  // namespace catalog
 diff --git a/app/src/api/catch_up.cpp b/app/src/api/catch_up.cpp
 new file mode 100644
-index 0000000..ed17ff1
+index 0000000..9477092
 --- /dev/null
 +++ b/app/src/api/catch_up.cpp
 @@ -0,0 +1,169 @@
@@ -17468,7 +17996,7 @@ index 0000000..ed17ff1
 +void check(const std::string& title, long when) {
 +    auto& tracker = ResumeTracker::instance();
 +    const ResumeEntry* entry = tracker.entryOf(title);
-+    if (!entry || when <= entry->updated) return;
++    if (!entry || when <= entry->updated || tracker.titleAgain(title)) return;
 +    if (entry->streamType == "movie") {
 +        if (!tracker.isWatched(entry->streamId) || !tracker.idle()) return;
 +        ResumeEntry old = *entry;
