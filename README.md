@@ -39,7 +39,7 @@ A secção **Addons** das Definições mostra o que cada link carregou, ou o err
 | Episódios | L / R | Mudar de temporada |
 | Episódios | X | Marcar como visto ou não visto |
 | Episódios | Y | Descarregar para o cartão SD, da melhor fonte ou de uma à escolha; ou apagar |
-| Episódios | − | Vários: vistos até aqui, não vistos daqui para a frente, descarregar o que falta ver da temporada |
+| Episódios | − | Vários: vistos até aqui, não vistos daqui para a frente, descarregar o que falta ver da temporada, descarregar sozinho os episódios novos |
 | Fontes | X | Mostrar as fontes escondidas |
 | Fontes | Y | Usar sempre nesta série, preferir o grupo ou nunca o usar |
 | Fontes | − | Descarregar essa fonte |
@@ -59,18 +59,18 @@ A secção **Addons** das Definições mostra o que cada link carregou, ou o err
 - **Aspeto:** tamanho dos posters, destaque no topo, faixa em baixo, animações, esconder spoilers e títulos dos animes originais ou em inglês.
 - **Leitor:** ver com um só toque, episódio seguinte automático, saltar abertura, idioma do áudio, a partir de que parte um episódio conta como visto, e os saltos de ←/→ e ZL/ZR.
 - **Legendas:** idioma, OpenSubtitles, tamanho, cor, posição e fundo.
-- **Fontes:** qualidade e tamanho preferidos, troca automática quando uma falha, que fonte usar ao descarregar, apagar os descarregados depois de vistos, grupos preferidos ou excluídos.
+- **Fontes:** qualidade (também 1080p na TV e 720p na mão) e tamanho preferidos, troca automática quando uma falha, que fonte usar ao descarregar, apagar os descarregados depois de vistos, espaço máximo para eles, grupos preferidos ou excluídos.
 - **Contas:** Stremio e MyAnimeList.
 - **Addons:** os que tens, e juntar ou remover pelo telemóvel.
 - **Sistema:** atualizações sem tirar o cartão, idioma da app, verificar certificados, cópia de segurança (sem sessões nem links dos addons), registo de erros, limpar dados temporários e repor as opções.
 
 ## Descobrir
 
-Em anime podes juntar até três géneros, um ano, uma estação e uma ordem. Em Excluir escolhes géneros que não queres ver e podes esconder tudo o que já tens na lista do MyAnimeList; a escolha fica guardada. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Com o MyAnimeList ligado em Contas, os outros resultados vêm diretamente de lá e ficam guardados durante um dia. Sem conta ligada vêm do Jikan, que é mais lento, e se ele não responder vêm do addon Anime Kitsu, que só filtra por um género; a app avisa quando isso acontece. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
+Se poucos animes tiverem todos os géneros escolhidos, a seguir vêm os que só não têm um deles. Em anime podes juntar até três géneros, um ano, uma estação e uma ordem. Em Excluir escolhes géneros que não queres ver e podes esconder tudo o que já tens na lista do MyAnimeList; a escolha fica guardada. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Com o MyAnimeList ligado em Contas, os outros resultados vêm diretamente de lá e ficam guardados durante um dia. Sem conta ligada vêm do Jikan, que é mais lento, e se ele não responder vêm do addon Anime Kitsu, que só filtra por um género; a app avisa quando isso acontece. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
 
 ## Descarregados e estatísticas
 
-Estão os dois na Biblioteca. Os descarregamentos fazem-se um de cada vez, com a app aberta, e param enquanto vês um vídeo da rede. Ao descarregar uma temporada, a fonte de cada episódio só é procurada quando chega a vez dele, para o link não expirar na fila. As legendas online, no teu idioma e em inglês, ficam guardadas com o vídeo. Em cartões FAT32, um ficheiro não pode passar dos 4 GB. As estatísticas ficam só na consola.
+Estão os dois na Biblioteca. Os episódios novos das séries que escolheres são procurados de hora a hora, até três à frente do que viste. Os descarregamentos fazem-se um de cada vez, com a app aberta, e param enquanto vês um vídeo da rede. Ao descarregar uma temporada, a fonte de cada episódio só é procurada quando chega a vez dele, para o link não expirar na fila. As legendas online, no teu idioma e em inglês, ficam guardadas com o vídeo. Em cartões FAT32, um ficheiro não pode passar dos 4 GB. As estatísticas ficam só na consola.
 
 ## Contas
 
@@ -85,7 +85,7 @@ As contas ligam-se em Definições, Contas.
 4. Carrega em Autorizar e aceita. O telemóvel diz que a página não abre: é normal. Copia o endereço dela.
 5. Volta à página anterior, cola o endereço e carrega em Concluir.
 
-Os animes ganham os botões Plan to Watch e Completo. Quando já está na lista, o mesmo botão deixa mudar o estado (Watching, On Hold, Dropped), dar nota ou tirá-lo da lista. Um anime em Dropped sai de Continuar a ver.
+Cada anime tem um botão com o seu estado na lista. Abre um painel com Watching, Plan to Watch, On Hold, Dropped e Completed, a nota e Tirar da lista. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
 
 O teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 
@@ -110,6 +110,18 @@ O erro fica guardado no cartão. Ao voltares a abrir a app, ela pergunta se o qu
 ## Quando aparecem os botões Saltar abertura e Próximo episódio
 
 A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim. Se andares para trás e voltares a passar por essa parte, o botão aparece outra vez.
+
+## Quando o TorBox ainda está a carregar o torrent
+
+Nesse caso o addon devolve um vídeo de poucos MB. A app reconhece-o pelo tamanho: no leitor passa a outra fonte ou avisa, sem marcar o episódio como visto; nos descarregados volta a tentar de 5 em 5 minutos, e depois de 20 em 20.
+
+## Sem rede
+
+O início mostra primeiro o que está no cartão. As outras filas ficam como estavam da última vez.
+
+## Ordem para ver e histórico
+
+Na página de um anime, Ordem para ver mostra as temporadas, filmes e extras pela data em que saíram (precisa do MyAnimeList ligado). Em Biblioteca, Histórico tem o que foi marcado como visto nesta consola, e o X desfaz.
 
 ## O que o leitor guarda
 

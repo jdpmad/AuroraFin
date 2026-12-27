@@ -482,7 +482,7 @@ index 88ec5b8..0000000
 -* fix: setting selection which required restart
 -* fix searies tab layout
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 0894912..d58c1b1 100644
+index 0894912..32d402b 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -51,12 +51,12 @@ message(STATUS "git commit ${GIT_TAG_SHORT} build ${VERSION_BUILD}")
@@ -494,7 +494,7 @@ index 0894912..d58c1b1 100644
  set(VERSION_MAJOR "0")
 -set(VERSION_MINOR "3")
 -set(VERSION_ALTER "9")
-+set(VERSION_MINOR "9")
++set(VERSION_MINOR "10")
 +set(VERSION_ALTER "0")
  set(PROJECT_TITLEID "010ff000ffff0003")
 -set(PROJECT_AUTHOR "Kirbosh")
@@ -517,10 +517,10 @@ index 0894912..d58c1b1 100644
      if (APPLE)
 diff --git a/NOTICE b/NOTICE
 new file mode 100644
-index 0000000..e3029f2
+index 0000000..937541c
 --- /dev/null
 +++ b/NOTICE
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,43 @@
 +AuroraFin
 +
 +Changed version of StreamFinEX (https://github.com/Kirbosh/StreamFinEX),
@@ -543,6 +543,7 @@ index 0000000..e3029f2
 +- player controls and settings by category, anime seasons, error log, addon links
 +  from the phone, home rows kept for the next start
 +- seasons downloaded with their subtitles, list status and score, genres left out
++- order of a franchise, history, offline home, quality for each mode of the console
 +- server certificates are verified
 +- usage reporting to Google Analytics removed; own icon
 +
@@ -564,10 +565,10 @@ index 0000000..e3029f2
 +
 +Not affiliated with Stremio, AniSync, MyAnimeList, AniList or Nintendo.
 diff --git a/README.md b/README.md
-index 4514098..f6e29c8 100644
+index 4514098..1f0d2e3 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,186 +1,124 @@
+@@ -1,186 +1,136 @@
 -<p align="center">
 -  <img src="images/logo.png" alt="StreamFinEX" width="160" />
 -</p>
@@ -715,7 +716,7 @@ index 4514098..f6e29c8 100644
 +| Episódios | L / R | Mudar de temporada |
 +| Episódios | X | Marcar como visto ou não visto |
 +| Episódios | Y | Descarregar para o cartão SD, da melhor fonte ou de uma à escolha; ou apagar |
-+| Episódios | − | Vários: vistos até aqui, não vistos daqui para a frente, descarregar o que falta ver da temporada |
++| Episódios | − | Vários: vistos até aqui, não vistos daqui para a frente, descarregar o que falta ver da temporada, descarregar sozinho os episódios novos |
 +| Fontes | X | Mostrar as fontes escondidas |
 +| Fontes | Y | Usar sempre nesta série, preferir o grupo ou nunca o usar |
 +| Fontes | − | Descarregar essa fonte |
@@ -738,7 +739,7 @@ index 4514098..f6e29c8 100644
 +- **Aspeto:** tamanho dos posters, destaque no topo, faixa em baixo, animações, esconder spoilers e títulos dos animes originais ou em inglês.
 +- **Leitor:** ver com um só toque, episódio seguinte automático, saltar abertura, idioma do áudio, a partir de que parte um episódio conta como visto, e os saltos de ←/→ e ZL/ZR.
 +- **Legendas:** idioma, OpenSubtitles, tamanho, cor, posição e fundo.
-+- **Fontes:** qualidade e tamanho preferidos, troca automática quando uma falha, que fonte usar ao descarregar, apagar os descarregados depois de vistos, grupos preferidos ou excluídos.
++- **Fontes:** qualidade (também 1080p na TV e 720p na mão) e tamanho preferidos, troca automática quando uma falha, que fonte usar ao descarregar, apagar os descarregados depois de vistos, espaço máximo para eles, grupos preferidos ou excluídos.
 +- **Contas:** Stremio e MyAnimeList.
 +- **Addons:** os que tens, e juntar ou remover pelo telemóvel.
 +- **Sistema:** atualizações sem tirar o cartão, idioma da app, verificar certificados, cópia de segurança (sem sessões nem links dos addons), registo de erros, limpar dados temporários e repor as opções.
@@ -750,14 +751,14 @@ index 4514098..f6e29c8 100644
 -```
 -subtitles=https://your-subtitles-addon.example.com/...
 -```
-+Em anime podes juntar até três géneros, um ano, uma estação e uma ordem. Em Excluir escolhes géneros que não queres ver e podes esconder tudo o que já tens na lista do MyAnimeList; a escolha fica guardada. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Com o MyAnimeList ligado em Contas, os outros resultados vêm diretamente de lá e ficam guardados durante um dia. Sem conta ligada vêm do Jikan, que é mais lento, e se ele não responder vêm do addon Anime Kitsu, que só filtra por um género; a app avisa quando isso acontece. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
++Se poucos animes tiverem todos os géneros escolhidos, a seguir vêm os que só não têm um deles. Em anime podes juntar até três géneros, um ano, uma estação e uma ordem. Em Excluir escolhes géneros que não queres ver e podes esconder tudo o que já tens na lista do MyAnimeList; a escolha fica guardada. A lista Enemies to lovers, em As minhas listas, foi escolhida à mão, porque nenhum site tem esse género. Com o MyAnimeList ligado em Contas, os outros resultados vêm diretamente de lá e ficam guardados durante um dia. Sem conta ligada vêm do Jikan, que é mais lento, e se ele não responder vêm do addon Anime Kitsu, que só filtra por um género; a app avisa quando isso acontece. O botão Surpreende-me sorteia um anime do teu Plan to Watch. Filmes e séries vêm do Cinemeta. Ao escolher um ano, o género é filtrado na consola e a ordem é a do Cinemeta.
  
 -When playback starts, StreamFinEX fetches subtitles for that exact title/episode and adds them to
 -the player — pick one under **+ → Subtitle** (one per language, alongside any embedded tracks).
 +## Descarregados e estatísticas
  
 -## Controls
-+Estão os dois na Biblioteca. Os descarregamentos fazem-se um de cada vez, com a app aberta, e param enquanto vês um vídeo da rede. Ao descarregar uma temporada, a fonte de cada episódio só é procurada quando chega a vez dele, para o link não expirar na fila. As legendas online, no teu idioma e em inglês, ficam guardadas com o vídeo. Em cartões FAT32, um ficheiro não pode passar dos 4 GB. As estatísticas ficam só na consola.
++Estão os dois na Biblioteca. Os episódios novos das séries que escolheres são procurados de hora a hora, até três à frente do que viste. Os descarregamentos fazem-se um de cada vez, com a app aberta, e param enquanto vês um vídeo da rede. Ao descarregar uma temporada, a fonte de cada episódio só é procurada quando chega a vez dele, para o link não expirar na fila. As legendas online, no teu idioma e em inglês, ficam guardadas com o vídeo. Em cartões FAT32, um ficheiro não pode passar dos 4 GB. As estatísticas ficam só na consola.
  
 -| Context | Button | Action |
 -|---|---|---|
@@ -827,7 +828,7 @@ index 4514098..f6e29c8 100644
 +4. Carrega em Autorizar e aceita. O telemóvel diz que a página não abre: é normal. Copia o endereço dela.
 +5. Volta à página anterior, cola o endereço e carrega em Concluir.
 +
-+Os animes ganham os botões Plan to Watch e Completo. Quando já está na lista, o mesmo botão deixa mudar o estado (Watching, On Hold, Dropped), dar nota ou tirá-lo da lista. Um anime em Dropped sai de Continuar a ver.
++Cada anime tem um botão com o seu estado na lista. Abre um painel com Watching, Plan to Watch, On Hold, Dropped e Completed, a nota e Tirar da lista. O + num poster também lá chega. Um anime em Dropped sai de Continuar a ver.
 +
 +O teu progresso avança na lista aos 75% de cada episódio (podes mudar em Definições, Leitor). Ao ver o primeiro episódio fica marcada a data de início, e ao ver o último a de fim. As datas que já lá estiverem não mudam, e marcar à mão não põe datas.
 +
@@ -852,6 +853,18 @@ index 4514098..f6e29c8 100644
 +## Quando aparecem os botões Saltar abertura e Próximo episódio
 +
 +A app usa os capítulos do próprio ficheiro e, se não houver, os tempos do AniSkip. Se nenhum souber onde acaba o episódio, o Próximo episódio aparece a 90 segundos do fim. Se andares para trás e voltares a passar por essa parte, o botão aparece outra vez.
++
++## Quando o TorBox ainda está a carregar o torrent
++
++Nesse caso o addon devolve um vídeo de poucos MB. A app reconhece-o pelo tamanho: no leitor passa a outra fonte ou avisa, sem marcar o episódio como visto; nos descarregados volta a tentar de 5 em 5 minutos, e depois de 20 em 20.
++
++## Sem rede
++
++O início mostra primeiro o que está no cartão. As outras filas ficam como estavam da última vez.
++
++## Ordem para ver e histórico
++
++Na página de um anime, Ordem para ver mostra as temporadas, filmes e extras pela data em que saíram (precisa do MyAnimeList ligado). Em Biblioteca, Histórico tem o que foi marcado como visto nesta consola, e o X desfaz.
 +
 +## O que o leitor guarda
 +
@@ -1003,10 +1016,10 @@ index 0000000..10b40d6
 +    brls::VoidEvent::Subscription changedSub;
 +};
 diff --git a/app/include/activity/stremio_detail.hpp b/app/include/activity/stremio_detail.hpp
-index b1c20a8..66643b9 100644
+index b1c20a8..3654427 100644
 --- a/app/include/activity/stremio_detail.hpp
 +++ b/app/include/activity/stremio_detail.hpp
-@@ -1,47 +1,69 @@
+@@ -1,47 +1,70 @@
  /*
 -    Stremio title detail screen
 +    Title page
@@ -1037,17 +1050,21 @@ index b1c20a8..66643b9 100644
          brls::FrameContext* ctx) override;
  
  private:
-+    brls::Box *btnLibrary = nullptr, *btnLibraryLow = nullptr;
++    brls::Box *btnLibrary = nullptr;
      void applyMeta(const stremio::MetaDetail& meta);
 -    void onAction();      // Watch (movie) / Episodes (series)
 -    void openStreams();
 +    void updateButtons();
 +    void onPlay(bool choose = false);
 +    void loadPlan();    // what MyAnimeList says about this anime
-+    void togglePlan();
 +    void openList();
 +    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
-+    void toggleCompleted();
++    void markCompleted();
++    void toggleText();
++    bool expanded = false;
++    brls::Box* window = nullptr;  // around the description
++    brls::Label* lblMore = nullptr;
++    brls::Box* btnOrder = nullptr;
 +    void updatePlan();
 +    void toggleLibrary();
 +    bool isSeries() const { return episodes.episodes && !episodes.episodes->empty(); }
@@ -1079,13 +1096,10 @@ index b1c20a8..66643b9 100644
 +    brls::Box* btnPlay = nullptr;
 +    brls::Label* lblPlay = nullptr;
 +    brls::Box* btnEpisodes = nullptr;
-+    brls::Label *lblLibrary = nullptr, *lblLibraryLow = nullptr;
++    brls::Label* lblLibrary = nullptr;
 +    brls::Box* btnPlan = nullptr;  // only for anime, with MyAnimeList linked
 +    brls::Label* lblPlan = nullptr;
-+    brls::Box* btnDone = nullptr;
-+    brls::Label* lblDone = nullptr;
 +    accounts::mal::Entry plan;
-+    accounts::mal::Entry before;  // what "Completed" replaced, to undo it
 +    bool planKnown = false;
 +    // Opened under Movies or Series, with an IMDb id: its episodes as anime.
 +    std::map<std::string, std::string> crosswalk;
@@ -1246,10 +1260,10 @@ index 364d0e6..f2864cd 100644
      brls::VoidEvent* changed() { return &changedEvent; }  // fires on any add/remove
  
 diff --git a/app/include/activity/stremio_home.hpp b/app/include/activity/stremio_home.hpp
-index 195dadc..2b507e4 100644
+index 195dadc..e4d8d20 100644
 --- a/app/include/activity/stremio_home.hpp
 +++ b/app/include/activity/stremio_home.hpp
-@@ -1,47 +1,73 @@
+@@ -1,47 +1,76 @@
  /*
 -    Stremio browse screen
 +    Home screen
@@ -1337,6 +1351,9 @@ index 195dadc..2b507e4 100644
 +    brls::Box* column = nullptr;
 +    brls::View* continueHeader = nullptr;
 +    HRecyclerFrame* continueRec = nullptr;
++    HRecyclerFrame* cardRec = nullptr;  // downloads, without a network only
++    bool wasOnline = true;
++    brls::Time networkAt = 0;
 +
 +    std::vector<PendingRow> pending;
 +    unsigned generation = 0;       // bumped on rebuild: late answers are dropped
@@ -1351,6 +1368,49 @@ index 195dadc..2b507e4 100644
 +    brls::VoidEvent::Subscription statusSub;
 +    brls::Time accountsAt = 0;  // when the accounts were last asked for news
  };
+diff --git a/app/include/activity/stremio_lists.hpp b/app/include/activity/stremio_lists.hpp
+new file mode 100644
+index 0000000..1b3ff3a
+--- /dev/null
++++ b/app/include/activity/stremio_lists.hpp
+@@ -0,0 +1,37 @@
++/*
++    Two pages with a list of lines and pictures: the order to watch a franchise
++    in, and what was watched here.
++*/
++#pragma once
++
++#include <borealis.hpp>
++#include <memory>
++#include "api/accounts.hpp"
++
++class RecyclingGrid;
++
++// Seasons, films and extras of an anime, by the date they came out.
++class StremioOrder : public brls::Box {
++public:
++    StremioOrder(const std::string& anime, const std::string& name);
++    ~StremioOrder() override { *this->alive = false; }
++    void draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
++        brls::FrameContext* ctx) override;
++
++private:
++    RecyclingGrid* recycler = nullptr;
++    brls::Label* note = nullptr;
++    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
++};
++
++class StremioHistory : public brls::Box {
++public:
++    StremioHistory();
++    void draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
++        brls::FrameContext* ctx) override;
++
++private:
++    void fill(size_t focus);
++    void undo(size_t row);
++    RecyclingGrid* recycler = nullptr;
++};
 diff --git a/app/include/activity/stremio_menu.hpp b/app/include/activity/stremio_menu.hpp
 new file mode 100644
 index 0000000..d1b3e34
@@ -1400,10 +1460,10 @@ index 0000000..b0617e3
 +};
 diff --git a/app/include/activity/stremio_player.hpp b/app/include/activity/stremio_player.hpp
 new file mode 100644
-index 0000000..286c6f9
+index 0000000..225ed80
 --- /dev/null
 +++ b/app/include/activity/stremio_player.hpp
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,70 @@
 +/*
 +    The player, for titles that come from addons
 +    Adds to the video view what a series needs: a button to skip the opening,
@@ -1434,6 +1494,7 @@ index 0000000..286c6f9
 +        std::function<void(size_t)> playEpisode;
 +        std::function<bool()> recover;  // the source failed; true: another one takes over
 +        std::function<bool()> prepareNext;  // the end is near; false = ask again later
++        std::function<void()> standIn;    // only the clip of a torrent on its way
 +        std::function<void()> playNext;           // counts this one as watched
 +    };
 +
@@ -1469,6 +1530,7 @@ index 0000000..286c6f9
 +    brls::Box* bubble = nullptr;
 +    brls::Label* bubbleText = nullptr;
 +    MPVEvent::Subscription mpvSub;
++    brls::VoidEvent::Subscription standInSub;
 +    brls::VoidEvent::Subscription settingSub;
 +    brls::Event<int>::Subscription endSub;
 +};
@@ -1550,7 +1612,7 @@ index 0000000..5de8b9e
 +    brls::GenericEvent::Subscription focusSub;
 +};
 diff --git a/app/include/activity/stremio_resume.hpp b/app/include/activity/stremio_resume.hpp
-index db48e0d..be9dff1 100644
+index db48e0d..44e914e 100644
 --- a/app/include/activity/stremio_resume.hpp
 +++ b/app/include/activity/stremio_resume.hpp
 @@ -9,19 +9,21 @@
@@ -1577,13 +1639,18 @@ index db48e0d..be9dff1 100644
  
  class ResumeTracker {
  public:
-@@ -29,13 +31,44 @@ public:
+@@ -29,25 +31,75 @@ public:
  
      void init();                            // load + hook MPV events (once)
      void setCurrent(const ResumeEntry& e);  // call right before playing a title
 +    // The episode that follows the current one: it takes its place in Continue
 +    // Watching once this one ends.
 +    void setNext(const ResumeEntry& e);
++    // Bytes the source announced, after setCurrent(); -1 = a file on the card.
++    void expect(int64_t bytes) { expected = bytes; }
++    // What opened is only the clip shown while the torrent is being fetched.
++    // Nothing of it counts.
++    brls::VoidEvent* standIn() { return &standInEvent; }
 +    void startAt(double seconds) { pendingSeek = seconds; }  // after setCurrent()
 +    void finishCurrent() { seenToTheEnd = true; }  // leaving during the credits
 +    bool idle() const { return !hasCurrent; }      // nothing is playing any more
@@ -1621,9 +1688,10 @@ index db48e0d..be9dff1 100644
 +    void forget(const std::string& titleId);
 +
  private:
++    void log(const std::string& type, const std::vector<std::string>& ids, bool played);
      void load();
      void save();
-@@ -43,11 +76,22 @@ private:
+     void onProgress(double pos, double dur, bool fire);
      void upsert(const ResumeEntry& e);
      void removeId(const std::string& id);
  
@@ -1637,6 +1705,8 @@ index db48e0d..be9dff1 100644
 +    bool loaded = false;  // the player has opened the current title
      ResumeEntry current;
      double pendingSeek = 0;
++    int64_t expected = 0;
++    brls::VoidEvent standInEvent;
 +    double lastPosition = 0;  // to tell playing from jumping
      long lastTick = 0;
 +    long lastPush = 0;  // when the position last went to the account
@@ -1973,10 +2043,10 @@ index 0000000..d1efbbd
 +    std::shared_ptr<bool> alive = std::make_shared<bool>(true);
 +};
 diff --git a/app/include/activity/stremio_streams.hpp b/app/include/activity/stremio_streams.hpp
-index ea371a9..11a7bcd 100644
+index ea371a9..3c4ce27 100644
 --- a/app/include/activity/stremio_streams.hpp
 +++ b/app/include/activity/stremio_streams.hpp
-@@ -1,22 +1,121 @@
+@@ -1,22 +1,124 @@
  /*
 -    Stremio stream picker
 +    Stream picker
@@ -2036,6 +2106,8 @@ index ea371a9..11a7bcd 100644
 +    // Call once: finds the sources of queued downloads, and lets go of those
 +    // that were watched when the user wants that.
 +    static void serveDownloads();
++    // New episodes of the titles the user chose for that.
++    static void keepNew(bool now = false);
 +    // Queue several episodes; returns how many were new.
 +    static size_t keepAll(const EpisodeList& list, size_t from, size_t to);
 +    // The favourite source of a title: used in all its episodes.
@@ -2089,6 +2161,7 @@ index ea371a9..11a7bcd 100644
 +    int patience = 0;              // frames to wait for the player to report
 +    size_t playing = 0;            // index of the stream in the player
 +    double askedAt = -1;           // where it was told to start
++    bool onItsWay = false;         // it was the clip of a torrent still being fetched
 +    double brokeAt = -1;           // where it failed; -1 = it never opened
 +    std::set<std::string> tried;   // addresses that failed for this episode
 +    int shownSeconds = 0;
@@ -2144,10 +2217,10 @@ index 0000000..a4e7c42
 +};
 diff --git a/app/include/api/accounts.hpp b/app/include/api/accounts.hpp
 new file mode 100644
-index 0000000..a94fe66
+index 0000000..25dc15b
 --- /dev/null
 +++ b/app/include/api/accounts.hpp
-@@ -0,0 +1,152 @@
+@@ -0,0 +1,157 @@
 +/*
 +    Accounts: Stremio and MyAnimeList
 +    Both are linked with a phone and a QR code; the app never sees a password.
@@ -2215,6 +2288,9 @@ index 0000000..a94fe66
 +void watched(const std::string& videoId, bool on);
 +void watched(const std::vector<std::string>& videoIds, bool on);  // of one title
 +
++// Name, type and poster of a title whose episodes were loaded.
++stremio::Meta known(const std::string& titleId);
++
 +// The episodes of a title are known: remember their order, which the watched
 +// field depends on, and mark those the account has as watched.
 +void episodesLoaded(const std::string& titleId, const stremio::MetaDetail& meta);
@@ -2250,6 +2326,8 @@ index 0000000..a94fe66
 +// "watching", "plan_to_watch", "on_hold", "dropped", "completed"; "" takes it
 +// off the list. `before`: what the list says now.
 +void setStatus(const std::string& id, const std::string& status, const Entry& before);
++// The list goes back to before `first`, if `last` is where it stands.
++void stepBack(const std::string& first, const std::string& last);
 +// Ids of everything on the list. Blocks, for worker threads.
 +std::set<std::string> listed();
 +
@@ -3382,6 +3460,24 @@ index 0000000..d60c50e
 +void applyPending();                        // at launch, before anything is read
 +
 +}  // namespace backup
+diff --git a/app/include/utils/console.hpp b/app/include/utils/console.hpp
+new file mode 100644
+index 0000000..8fc68ff
+--- /dev/null
++++ b/app/include/utils/console.hpp
+@@ -0,0 +1,12 @@
++/*
++    What the console is doing right now: on a network, in the hands or docked.
++    On a PC two variables stand in for it, for testing.
++*/
++#pragma once
++
++namespace console {
++
++bool online();
++bool handheld();
++
++}  // namespace console
 diff --git a/app/include/utils/crash_log.hpp b/app/include/utils/crash_log.hpp
 new file mode 100644
 index 0000000..247615d
@@ -3408,6 +3504,36 @@ index 0000000..247615d
 +std::string redact(const std::string& line);
 +
 +}  // namespace crash_log
+diff --git a/app/include/utils/history.hpp b/app/include/utils/history.hpp
+new file mode 100644
+index 0000000..3ff6784
+--- /dev/null
++++ b/app/include/utils/history.hpp
+@@ -0,0 +1,24 @@
++/*
++    What was marked as watched here, and when, so that a wrong mark can be
++    found and undone. Kept in configDir/history.json.
++*/
++#pragma once
++
++#include <string>
++#include <vector>
++
++namespace history {
++
++struct Entry {
++    std::string type;              // "series" or "movie"
++    std::vector<std::string> ids;  // more than one when marked together
++    std::string title, name, poster;  // the series; the episode
++    long at = 0;
++    bool played = false;           // seen in the player, not marked by hand
++};
++
++void add(const Entry& e);
++const std::vector<Entry>& all();  // oldest first
++void remove(size_t index);
++
++}  // namespace history
 diff --git a/app/include/utils/home_cache.hpp b/app/include/utils/home_cache.hpp
 new file mode 100644
 index 0000000..d1d7042
@@ -4162,10 +4288,10 @@ index 0000000..91354bb
 +}
 diff --git a/app/include/utils/saved.hpp b/app/include/utils/saved.hpp
 new file mode 100644
-index 0000000..5fb7f69
+index 0000000..69c9642
 --- /dev/null
 +++ b/app/include/utils/saved.hpp
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,67 @@
 +/*
 +    Episodes and films kept on the SD card
 +    One download at a time, in configDir/saved/. It waits while a video plays
@@ -4196,6 +4322,10 @@ index 0000000..5fb7f69
 +    std::vector<Sub> with, subs;  // offered by the source; kept on the card
 +    bool findsSource = false;     // its source is looked for when its turn comes
 +    int tries = 0;
++    int64_t expect = 0;           // bytes the source announced, 0 = it did not say
++    long retryAt = 0;             // unix time before which it is not tried again
++    int waits = 0;                // times it was put off
++    bool patient = false;         // a new episode: its sources may take a day
 +};
 +
 +void init();  // read the list and go on with what was left
@@ -4204,14 +4334,19 @@ index 0000000..5fb7f69
 +
 +const Item* find(const std::string& videoId);
 +std::string pathOf(const std::string& videoId);  // "" unless complete
-+void add(const ResumeEntry& key, const std::string& url, const std::string& source, const std::vector<stremio::Subtitle>& subs);
-+void addLater(const ResumeEntry& key);  // links expire: found when its turn comes
++void add(const ResumeEntry& key, const std::string& url, const std::string& source, const std::vector<stremio::Subtitle>& subs,
++    int64_t expect = 0);
++// Debrid services answer with a clip of a few MB while they are still fetching
++// the torrent. Told apart by its size; `expect` as in Item.
++bool isStandIn(int64_t size, int64_t expect);
++void addLater(const ResumeEntry& key, bool patient = false);  // links expire: found when its turn comes
 +std::vector<stremio::Subtitle> subtitlesOf(const std::string& videoId);
 +
 +// Finds the source of a video; an empty address says why in `error`.
 +struct Found {
 +    std::string url, source, error;
 +    std::vector<stremio::Subtitle> subs;
++    int64_t expect = 0;
 +};
 +using Finder = std::function<void(const ResumeEntry&, std::function<void(Found)>)>;
 +void setFinder(Finder finder);
@@ -4389,10 +4524,10 @@ index 0000000..5b52d4d
 +}  // namespace subtitles
 diff --git a/app/include/utils/ui_prefs.hpp b/app/include/utils/ui_prefs.hpp
 new file mode 100644
-index 0000000..8ef7b21
+index 0000000..ace21b2
 --- /dev/null
 +++ b/app/include/utils/ui_prefs.hpp
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,89 @@
 +/*
 +    Interface preferences, changed on the Customize screen and in the player.
 +    Stored in configDir/ui.json.
@@ -4428,7 +4563,7 @@ index 0000000..8ef7b21
 +    bool continueOpens = false;  // A on Continue Watching opens the page instead of playing
 +    bool onlineSubs = true;  // look for subtitles on OpenSubtitles too
 +    bool failover = true;   // go on with another source when one fails
-+    int resolution = 0;     // preferred: 0 = 1080p, 1 = 720p (lighter on the Wi-Fi)
++    int resolution = 0;     // preferred: 0 = 1080p, 1 = 720p (lighter on the Wi-Fi), 2 = 720p in the hands only
 +    int maxSize = 0;        // GB per episode, 0 = any
 +    std::map<std::string, std::string> favourites;  // title -> its favourite source
 +    std::map<std::string, std::string> favouriteSubs;  // title -> its favourite subtitles
@@ -4438,6 +4573,9 @@ index 0000000..8ef7b21
 +    bool englishTitles = false;  // anime from MyAnimeList by their English name
 +    int keepAsks = 0;       // downloading: 0 = ask, 1 = best source, 2 = always choose
 +    bool deleteSeen = false;  // downloads go once they were watched
++    int spaceLimit = 0;       // GB for downloads, 0 = any
++    std::vector<std::string> autoKeep;  // titles whose new episodes are downloaded
++    std::vector<std::string> autoKept;  // episodes already queued by that
 +    std::vector<int> withoutGenres;  // Discover, anime: MyAnimeList's numbers
 +    bool hideListed = false;  // Discover, anime: leave out what is on the user's list
 +    std::map<std::string, std::string> audioBy;  // title -> audio language chosen while watching
@@ -4460,7 +4598,7 @@ index 0000000..8ef7b21
 +    static UiPrefs load();
 +};
 +NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(UiPrefs, posterSize, hero, skipSeconds, autoplay, showHeavy, oneTouch, strip,
-+    audio, subtitles, animations, skipOpening, skipButton, hideSpoilers, subSize, subColor, subPosition, subBox, subForce, continueOpens, onlineSubs, failover, resolution, maxSize, seekSeconds, watchedAt, englishTitles, keepAsks, deleteSeen, withoutGenres, hideListed, audioBy, subDelays, favourites, favouriteSubs, groups, verifyTls, sameLists, toldNoLists, searches, sources);
++    audio, subtitles, animations, skipOpening, skipButton, hideSpoilers, subSize, subColor, subPosition, subBox, subForce, continueOpens, onlineSubs, failover, resolution, maxSize, seekSeconds, watchedAt, englishTitles, keepAsks, deleteSeen, spaceLimit, autoKeep, autoKept, withoutGenres, hideListed, audioBy, subDelays, favourites, favouriteSubs, groups, verifyTls, sameLists, toldNoLists, searches, sources);
 +
 +inline UiPrefs UiPrefs::load() {
 +    UiPrefs prefs;
@@ -5823,10 +5961,10 @@ index 0000000..89d0ee8
 +    paintStrip(vg, this, x, y, width, height);
 +}
 diff --git a/app/src/activity/stremio_detail.cpp b/app/src/activity/stremio_detail.cpp
-index 4730edf..7ebfc8d 100644
+index 4730edf..4285acd 100644
 --- a/app/src/activity/stremio_detail.cpp
 +++ b/app/src/activity/stremio_detail.cpp
-@@ -1,372 +1,448 @@
+@@ -1,372 +1,449 @@
 -/*
 -    Stremio movie detail screen -- implementation.
 -
@@ -5842,6 +5980,7 @@ index 4730edf..7ebfc8d 100644
 +#include "api/catch_up.hpp"
 +#include "utils/stats.hpp"
  #include "activity/stremio_favourites.hpp"
++#include "activity/stremio_lists.hpp"
 +#include "activity/stremio_menu.hpp"
  #include "activity/stremio_resume.hpp"
 +#include <algorithm>
@@ -5865,61 +6004,86 @@ index 4730edf..7ebfc8d 100644
 -
 -// Fullscreen scrollable description: everything else stays still; the text
 -// scrolls with up/down. Opened by the blue "See more" under the description.
-+// The whole synopsis; up/down scrolls it.
- class DescriptionScreen : public brls::Box {
+-class DescriptionScreen : public brls::Box {
++// Shows a part of what is in it, moved with up and down while it is focused.
++class Window : public brls::Box {
  public:
-     DescriptionScreen(const std::string& title, const std::string& text) {
-         this->setAxis(brls::Axis::COLUMN);
-         this->setDimensions(brls::Application::contentWidth, brls::Application::contentHeight);
+-    DescriptionScreen(const std::string& title, const std::string& text) {
+-        this->setAxis(brls::Axis::COLUMN);
+-        this->setDimensions(brls::Application::contentWidth, brls::Application::contentHeight);
 -        this->setPadding(40, 120, 40, 120);
-+        stremio_theme::setPagePadding(this, 48, 160, 40, 160);
- 
-         auto* head = new brls::Label();
-         head->setText(title);
+-
+-        auto* head = new brls::Label();
+-        head->setText(title);
 -        head->setFontSize(34);
 -        head->setTextColor(stremio_theme::TEXT);
-+        head->setFontSize(32);
-+        head->setTextColor(TEXT);
-         head->setMarginBottom(20);
-         this->addView(head);
- 
-         auto* scroll = new brls::ScrollingFrame();
-         scroll->setGrow(1.0f);
+-        head->setMarginBottom(20);
+-        this->addView(head);
+-
+-        auto* scroll = new brls::ScrollingFrame();
+-        scroll->setGrow(1.0f);
 -        scroll->setHideHighlight(true);  // the frame itself takes focus to scroll
 -        auto* body = new brls::Box();
 -        body->setAxis(brls::Axis::COLUMN);
-+        scroll->setFocusable(true);
-+        scroll->setHideHighlight(true);
-         auto* lbl = new brls::Label();
-         lbl->setText(text);
+-        auto* lbl = new brls::Label();
+-        lbl->setText(text);
 -        lbl->setFontSize(24);
 -        lbl->setTextColor(stremio_theme::TEXT_DIM);
-+        lbl->setFontSize(23);
-+        lbl->setTextColor(TEXT_DIM);
-         lbl->setIsWrapping(true);
-+        auto* body = new brls::Box(brls::Axis::COLUMN);
-         body->addView(lbl);
-         scroll->setContentView(body);
-         this->addView(scroll);
- 
+-        lbl->setIsWrapping(true);
+-        body->addView(lbl);
+-        scroll->setContentView(body);
+-        this->addView(scroll);
+-
 -        this->registerAction("hints/back"_i18n, brls::BUTTON_B, [](brls::View*) {
 -            brls::Application::popActivity();
-+        this->registerAction(stremio_theme::tr("Back", "Voltar"), brls::BUTTON_B, [](brls::View*) {
-+            brls::Application::popActivity(stremio_theme::transition());
-             return true;
-         });
+-            return true;
+-        });
 -        brls::sync([scroll]() { brls::Application::giveFocus(scroll); });
-+        later(this, [scroll]() { brls::Application::giveFocus(scroll); });
++    Window() : brls::Box(brls::Axis::COLUMN) {
++        this->setHighlightCornerRadius(10);
++        this->setHideHighlightBackground(true);
++        auto step = [this](int by) {
++            return [this, by](brls::View*) {
++                float most = std::max(0.0f, this->inside() - this->getHeight());
++                float to = std::clamp(this->offset + by * 78.0f, 0.0f, most);
++                if (to == this->offset) return false;  // at the end: on to the next button
++                this->offset = to;
++                this->getChildren()[0]->setTranslationY(-to);
++                return true;
++            };
++        };
++        this->registerAction("", brls::BUTTON_NAV_UP, step(-1), true, true);
++        this->registerAction("", brls::BUTTON_NAV_DOWN, step(1), true, true);
++    }
++    float inside() { return this->getChildren()[0]->getHeight(); }
++    void reset() {
++        this->offset = 0;
++        this->getChildren()[0]->setTranslationY(0);
      }
- 
+-
      void draw(NVGcontext* vg, float x, float y, float width, float height, brls::Style style,
          brls::FrameContext* ctx) override {
 -        stremio_theme::drawOceanBackground(vg, x, y, width, height);
-+        paintPage(vg, this, x, y, width, height);
++        // As tall as the text, or as what is left of the page.
++        float room = brls::Application::contentHeight - stripHeight() - 84 - y;
++        float want = std::min(this->inside(), std::max(80.0f, room));
++        if (std::abs(want - height) > 0.5f && !this->changing) {
++            this->changing = true;
++            later(this, [this, want]() {
++                this->changing = false;
++                this->setHeight(want);
++                bool more = this->inside() > want + 1;
++                if (!more && brls::Application::getCurrentFocus() == this) return;
++                this->setFocusable(more);
++                if (more && this->onMore) this->onMore();
++            });
++        }
++        nvgSave(vg);
++        nvgIntersectScissor(vg, x, y, width, height);
          brls::Box::draw(vg, x, y, width, height, style, ctx);
-+        paintStrip(vg, this, x, y, width, height);
++        nvgRestore(vg);
      }
- };
+-};
  
 -// Join a string list: {"A","B"} -> "A, B".
 -std::string join(const std::vector<std::string>& v, const char* sep = ", ") {
@@ -5931,7 +6095,13 @@ index 4730edf..7ebfc8d 100644
 -    }
 -    return out;
 -}
--
++    std::function<void()> onMore;  // it does not fit
++
++private:
++    float offset = 0;
++    bool changing = false;
++};
+ 
  }  // namespace
  
  StremioDetail::StremioDetail(const stremio::Meta& item) : item(item) {
@@ -6041,10 +6211,6 @@ index 4730edf..7ebfc8d 100644
 -    btnRow->addView(this->btnWatch);
 +    this->labelGenres = label(19, TEXT_DIM, 6);
  
--    this->labelDesc = new brls::Label();
--    this->labelDesc->setText("Loading…");
--    this->labelDesc->setFontSize(21);
--    this->labelDesc->setTextColor(COL_DIM);
 +    auto* buttons = new brls::Box(brls::Axis::ROW);
 +    buttons->setMarginTop(26);
 +    info->addView(buttons);
@@ -6056,16 +6222,23 @@ index 4730edf..7ebfc8d 100644
 +    this->btnEpisodes->setVisibility(brls::Visibility::GONE);
 +    buttons->addView(this->btnPlay);
 +    buttons->addView(this->btnEpisodes);
-+    this->btnPlan = makeButton("Plan to Watch", false, [this]() { this->togglePlan(); }, &this->lblPlan);
++    this->btnPlan = makeButton("Plan to Watch", false, [this]() { this->openList(); }, &this->lblPlan);
 +    this->btnPlan->setVisibility(brls::Visibility::GONE);
 +    buttons->addView(this->btnPlan);
-+    this->btnDone = makeButton("", false, [this]() { this->toggleCompleted(); }, &this->lblDone);
-+    this->btnDone->setVisibility(brls::Visibility::GONE);
-+    buttons->addView(this->btnDone);
 +    this->btnLibrary = makeButton("", false, [this]() { this->toggleLibrary(); }, &this->lblLibrary);
 +    buttons->addView(this->btnLibrary);
 +
-+    this->labelDesc = label(20, TEXT_DIM, 26);
++    this->window = new Window();
++    this->window->setMarginTop(26);
++    this->window->setWidth(740);
++    this->window->setAlignSelf(brls::AlignSelf::FLEX_START);
++    info->addView(this->window);
+     this->labelDesc = new brls::Label();
+-    this->labelDesc->setText("Loading…");
+-    this->labelDesc->setFontSize(21);
+-    this->labelDesc->setTextColor(COL_DIM);
++    this->labelDesc->setFontSize(20);
++    this->labelDesc->setTextColor(TEXT_DIM);
      this->labelDesc->setIsWrapping(true);
 -    this->labelDesc->setMarginTop(24);
 -    info->addView(this->labelDesc);
@@ -6081,11 +6254,13 @@ index 4730edf..7ebfc8d 100644
 -    this->btnMore->setHideHighlightBackground(true);
 -    this->btnMore->setHighlightCornerRadius(8);
 +    this->labelDesc->setWidth(720);
++    this->labelDesc->detach();  // measured on its own, not cut to the page
++    this->labelDesc->setDetachedPosition(0, 0);
++    this->window->setHeight(80);
++    this->window->setShrink(0);
++    this->window->addView(this->labelDesc);
 +
-+    this->btnMore = makeButton(tr("Read more", "Ler mais"), false, [this]() {
-+        brls::Application::pushActivity(
-+            new brls::Activity(new DescriptionScreen(this->item.name, this->fullDesc)), stremio_theme::transition());
-+    });
++    this->btnMore = makeButton(tr("Read more", "Ler mais"), false, [this]() { this->toggleText(); }, &this->lblMore);
      this->btnMore->setVisibility(brls::Visibility::GONE);
 -    auto* moreLbl = new brls::Label();
 -    moreLbl->setText("See more");
@@ -6093,13 +6268,9 @@ index 4730edf..7ebfc8d 100644
 -    moreLbl->setTextColor(nvgRGB(96, 150, 255));  // link blue
 -    this->btnMore->addView(moreLbl);
 -    this->btnMore->registerClickAction([this](brls::View*) {
-+    // Anime has two buttons more; the library one then goes down here.
-+    this->btnLibraryLow = makeButton("", false, [this]() { this->toggleLibrary(); }, &this->lblLibraryLow);
-+    this->btnLibraryLow->setVisibility(brls::Visibility::GONE);
 +    auto* low = new brls::Box(brls::Axis::ROW);
 +    low->setMarginTop(14);
 +    low->addView(this->btnMore);
-+    low->addView(this->btnLibraryLow);
 +    this->btnLike = makeButton(tr("More like this", "Mais como este"), false, [this]() {
          brls::Application::pushActivity(
 -            new brls::Activity(new DescriptionScreen(this->item.name, this->fullDesc)),
@@ -6123,6 +6294,11 @@ index 4730edf..7ebfc8d 100644
 -    this->labelCast->setTextColor(COL_DIM);
 +    this->btnLike->setVisibility(brls::Visibility::GONE);
 +    low->addView(this->btnLike);
++    this->btnOrder = makeButton(tr("Order to watch", "Ordem para ver"), false, [this]() {
++        brls::Application::pushActivity(new brls::Activity(new StremioOrder(this->anime, this->item.name)), stremio_theme::transition());
++    });
++    this->btnOrder->setVisibility(brls::Visibility::GONE);
++    low->addView(this->btnOrder);
 +    info->addView(low);
 +
 +    this->labelCast = label(18, TEXT_DIM, 22);
@@ -6293,6 +6469,7 @@ index 4730edf..7ebfc8d 100644
 +    this->fullDesc = !meta.description.empty() ? meta.description : this->item.description;
 +    if (this->fullDesc.empty()) this->fullDesc = tr("No description.", "Sem descrição.");
 +    std::string shown = clamp(this->fullDesc, 330);
++    this->expanded = false;
 +    this->labelDesc->setText(shown);
 +    this->btnMore->setVisibility(shown == this->fullDesc ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
 +
@@ -6381,6 +6558,7 @@ index 4730edf..7ebfc8d 100644
 +    this->btnLike->setVisibility(brls::Visibility::VISIBLE);
 +    auto account = accounts::mal::status();
 +    if (!account.linked || account.expired) return;
++    this->btnOrder->setVisibility(brls::Visibility::VISIBLE);
      ASYNC_RETAIN
 -    stremio::fetchStreams(this->item.type, this->item.id,
 -        [ASYNC_TOKEN, name](stremio::StreamList r, std::string usedType) {
@@ -6393,7 +6571,7 @@ index 4730edf..7ebfc8d 100644
 -                brls::Application::notify("No streams found");
 -                return;
 +            if (asked != this->anime) return;  // moved on to another season
-+            this->plan = this->before = e;
++            this->plan = e;
 +            this->planKnown = true;
 +            // Seen on another device, or marked by hand on the site.
 +            if (this->isSeries()) {
@@ -6425,69 +6603,53 @@ index 4730edf..7ebfc8d 100644
 +    return std::atoi(it->second.c_str() + it->second.rfind(':') + 1);
 +}
 +
++// The whole text, where the short one was. What does not fit is reached with
++// up and down.
++void StremioDetail::toggleText() {
++    this->expanded = !this->expanded;
++    this->lblMore->setText(this->expanded ? tr("Read less", "Ler menos") : tr("Read more", "Ler mais"));
++    this->labelDesc->setText(this->expanded ? this->fullDesc : clamp(this->fullDesc, 330));
++    this->labelDesc->setFontSize(this->expanded ? 18 : 20);
++    this->labelCast->setVisibility(this->expanded ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
++    auto* window = (Window*)this->window;
++    window->reset();
++    window->setFocusable(false);
++    window->onMore = [this]() {
++        if (this->expanded && isOnTop(this)) brls::Application::giveFocus(this->window);
++    };
++    appear(this->labelDesc);
++}
++
 +void StremioDetail::updatePlan() {
 +    if (!this->planKnown) return;
 +    const std::string& s = this->plan.status;
-+    std::string text = s.empty() ? "+  Plan to Watch"
++    std::string text = s.empty() ? "+  MyAnimeList"
 +        : s == "plan_to_watch"   ? "✔  Plan to Watch"
 +        : s == "watching"        ? "Watching"
-+        : s == "completed"       ? "Completed"
++        : s == "completed"       ? tr("✔  Completed", "✔  Completo")
 +        : s == "on_hold"         ? "On Hold"
 +                                 : "Dropped";
 +    if (s != "plan_to_watch" && s != "" && s != "completed" && this->plan.watched > 0)
 +        text += fmt::format(" {}", this->plan.watched) + (this->plan.total > 0 ? fmt::format("/{}", this->plan.total) : "");
++    if (this->plan.score > 0 && !s.empty()) text += fmt::format("  ★ {}", this->plan.score);
 +    this->lblPlan->setText(text + this->seasonTag);
-+    // One button is enough once it is finished.
-+    bool done = s == "completed";
-+    this->lblDone->setText(done ? tr("✔  Completed", "✔  Completo") : tr("Completed", "Completo"));
-+    if (!this->seasonTag.empty()) this->lblDone->setText(this->lblDone->getFullText() + this->seasonTag);
-+    this->btnDone->setVisibility(brls::Visibility::VISIBLE);
-+    this->btnLibraryLow->setVisibility(brls::Visibility::VISIBLE);
-+    if (brls::Application::getCurrentFocus() == this->btnLibrary) brls::Application::giveFocus(this->btnLibraryLow);
-+    this->btnLibrary->setVisibility(brls::Visibility::GONE);
-+    if (done && brls::Application::getCurrentFocus() == this->btnPlan) brls::Application::giveFocus(this->btnDone);
-+    this->btnPlan->setVisibility(done ? brls::Visibility::GONE : brls::Visibility::VISIBLE);
-+    if (this->plan.score > 0 && !s.empty()) {
-+        auto* on = done ? this->lblDone : this->lblPlan;
-+        on->setText(on->getFullText() + fmt::format("  ★ {}", this->plan.score));
-+    }
++    this->btnPlan->setVisibility(brls::Visibility::VISIBLE);
 +}
 +
-+void StremioDetail::toggleCompleted() {
-+    if (this->plan.status != "completed") {
-+        this->before = this->plan;
-+        this->plan.status = "completed";
-+        accounts::mal::setCompleted(this->anime, true, this->before);
-+        stats::finished(this->anime);
-+        // Here too, so that the page does not offer to continue it.
-+        if (this->isSeries()) {
-+            ResumeTracker::Batch batch;
-+            for (auto& v : *this->episodes.episodes)
-+                if (this->crosswalk.empty() ? v.season > 0 : this->numberInAnime(v) > 0) ResumeTracker::instance().markSeen(v.id);
-+            ResumeTracker::instance().forget(accounts::titleOf(this->episodes.episodes->front().id));
-+        }
-+        brls::Application::notify(tr("Completed on MyAnimeList", "Completo no MyAnimeList"));
-+        return this->updatePlan();
-+    }
-+    this->openList();
-+}
-+
-+// Not on the list: one press plans it. From there on, the choices.
-+void StremioDetail::togglePlan() {
-+    if (this->plan.status.empty()) {
-+        this->plan.status = "plan_to_watch";
-+        accounts::mal::setPlanned(this->anime, true);
-+        brls::Application::notify(tr("Added to Plan to Watch", "Adicionado ao Plan to Watch"));
-+        return this->updatePlan();
-+    }
-+    this->openList();
++// Chosen on the list: here too, so that the page does not offer to continue it.
++void StremioDetail::markCompleted() {
++    stats::finished(this->anime);
++    if (!this->isSeries()) return;
++    ResumeTracker::Batch batch;
++    for (auto& v : *this->episodes.episodes)
++        if (this->crosswalk.empty() ? v.season > 0 : this->numberInAnime(v) > 0) ResumeTracker::instance().markSeen(v.id);
++    ResumeTracker::instance().forget(accounts::titleOf(this->episodes.episodes->front().id));
 +}
 +
 +void StremioDetail::openList() {
 +    openMalPanel(this->anime, this->item.name, this->plan, [this, alive = this->alive](accounts::mal::Entry now) {
 +        if (!*alive) return;
-+        if (now.status == "completed" && this->plan.status != "completed") return this->toggleCompleted();
-+        this->before = this->plan;
++        if (now.status == "completed" && this->plan.status != "completed") this->markCompleted();
 +        this->plan = now;
 +        if (now.status == "dropped")
 +            if (const ResumeEntry* e = ResumeTracker::instance().entryOf(accounts::titleOf(this->item.id)))
@@ -6500,8 +6662,6 @@ index 4730edf..7ebfc8d 100644
 +    auto& tracker = ResumeTracker::instance();
 +    this->seenVersion = tracker.version();
 +    this->lblLibrary->setText(Favourites::instance().contains(this->item.id) ? tr("✔  Library", "✔  Biblioteca")
-+                                                                             : tr("+  Library", "+  Biblioteca"));
-+    this->lblLibraryLow->setText(Favourites::instance().contains(this->item.id) ? tr("✔  Library", "✔  Biblioteca")
 +                                                                             : tr("+  Library", "+  Biblioteca"));
 +    if (this->loading) return;
 +    this->btnEpisodes->setVisibility(this->isSeries() ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
@@ -6549,10 +6709,10 @@ index 4730edf..7ebfc8d 100644
 +}
 diff --git a/app/src/activity/stremio_discover.cpp b/app/src/activity/stremio_discover.cpp
 new file mode 100644
-index 0000000..585155b
+index 0000000..d111824
 --- /dev/null
 +++ b/app/src/activity/stremio_discover.cpp
-@@ -0,0 +1,437 @@
+@@ -0,0 +1,441 @@
 +/*
 +    Discover -- implementation.
 +*/
@@ -6582,12 +6742,7 @@ index 0000000..585155b
 +
 +StremioDiscover::StremioDiscover(const std::string& row) {
 +    if (!row.empty()) this->query = catalog::fromRow(row);
-+    // Romance is what this app is for; it is one press to change it.
-+    if (row.empty()) {
-+        this->query.kind = catalog::ANIME;
-+        this->query.genre = "Romance";
-+        this->query.also = {"Comedy", "School"};
-+    }
++    if (row.empty()) this->query.kind = catalog::ANIME;
 +    this->build(tr("Discover", "Descobrir"));
 +}
 +
@@ -6828,15 +6983,24 @@ index 0000000..585155b
 +        this->addFilter(catalog::lists(), q.list, [&q](const std::string& id) { q.list = id; });
 +        return;
 +    }
-+    this->addFilter(catalog::genres(q.kind), q.genre, [&q](const std::string& id) {
++    // Each genre is offered once: those in use are left out of the other lists.
++    auto offer = [&q](const std::string& own) {
++        auto choices = catalog::genres(q.kind);
++        choices.erase(std::remove_if(choices.begin(), choices.end(), [&q, &own](const catalog::Choice& c) {
++            return !c.id.empty() && c.id != own && (c.id == q.genre || std::find(q.also.begin(), q.also.end(), c.id) != q.also.end());
++        }), choices.end());
++        return choices;
++    };
++    this->addFilter(offer(q.genre), q.genre, [&q](const std::string& id) {
 +        q.genre = id;
 +        if (id.empty()) q.also.clear();
 +    });
-+    if (q.kind == catalog::ANIME && !q.genre.empty()) {
-+        auto choices = catalog::genres(q.kind);
-+        choices.front().name = tr("+ another genre", "+ outro género");
-+        for (size_t i = 0; i <= q.also.size() && i < 2; i++)
-+            this->addFilter(choices, i < q.also.size() ? q.also[i] : "", [&q, i](const std::string& id) {
++    if (q.kind == catalog::ANIME && !q.genre.empty())
++        for (size_t i = 0; i <= q.also.size() && i < 2; i++) {
++            std::string own = i < q.also.size() ? q.also[i] : "";
++            auto choices = offer(own);
++            choices.front().name = own.empty() ? tr("+ another genre", "+ outro género") : tr("Take out", "Retirar");
++            this->addFilter(choices, own, [&q, i](const std::string& id) {
 +                if (id.empty())
 +                    q.also.erase(q.also.begin() + i);
 +                else if (i < q.also.size())
@@ -6844,7 +7008,7 @@ index 0000000..585155b
 +                else
 +                    q.also.push_back(id);
 +            });
-+    }
++        }
 +    this->addFilter(catalog::years(), q.year > 0 ? std::to_string(q.year) : "",
 +        [&q](const std::string& id) {
 +            q.year = std::atoi(id.c_str());
@@ -7230,10 +7394,10 @@ index aecc931..1e85a57 100644
 +    this->changedEvent.fire();
 +}
 diff --git a/app/src/activity/stremio_home.cpp b/app/src/activity/stremio_home.cpp
-index d326ab6..ea6dd9d 100644
+index d326ab6..65a230f 100644
 --- a/app/src/activity/stremio_home.cpp
 +++ b/app/src/activity/stremio_home.cpp
-@@ -1,704 +1,634 @@
+@@ -1,704 +1,686 @@
 -/*
 -    Stremio browse screen -- implementation.
 -
@@ -7276,6 +7440,8 @@ index d326ab6..ea6dd9d 100644
 +#include "utils/updates.hpp"
  #include "utils/config.hpp"
 -#include "api/stremio.hpp"
++#include "utils/console.hpp"
++#include "utils/saved.hpp"
 +#include "utils/crash_log.hpp"
 +#include "utils/home_cache.hpp"
 +#include "utils/image.hpp"
@@ -7349,8 +7515,7 @@ index d326ab6..ea6dd9d 100644
 -    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
 -        FavCardCell* cell = dynamic_cast<FavCardCell*>(recycler->dequeueReusableCell("Cell"));
 -        auto item = this->list.at(index);
-+void openSearch() { open(new StremioSearch()); }
- 
+-
 -        cell->labelTitle->setText(item.name);
 -        if (item.year.empty()) {
 -            cell->labelExt->setVisibility(brls::Visibility::GONE);
@@ -7384,7 +7549,8 @@ index d326ab6..ea6dd9d 100644
 -
 -        return cell;
 -    }
--
++void openSearch() { open(new StremioSearch()); }
+ 
 -    void onItemSelected(brls::Box* recycler, size_t index) override {
 -        auto item = this->list.at(index);
 -        // Both movies and series open the detail screen (info + cast +
@@ -7493,8 +7659,29 @@ index d326ab6..ea6dd9d 100644
 -    explicit AnimeRowSource(std::vector<stremio::Meta> r) : list(std::move(r)) {}
 -
 -    size_t getItemCount() override { return this->list.size() + 1; }  // + More card
--
--    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
++    ContinueCell() {
++        this->registerAction(tr("Remove", "Remover"), brls::BUTTON_X, [this](brls::View*) {
++            if (this->onToggleFav) this->onToggleFav();
++            return true;
++        });
++        this->registerAction(tr("Choose source", "Escolher fonte"), brls::BUTTON_START, [this](brls::View*) {
++            if (this->onChoose) this->onChoose();
++            return true;
++        });
++        this->registerAction(tr("Open page", "Abrir página"), brls::BUTTON_BACK, [this](brls::View*) {
++            if (this->onPage) this->onPage();
++            return true;
++        });
++    }
++    std::function<void()> onChoose, onPage;
++};
+ 
++// Without a network: what is on the SD card.
++class CardSource : public RecyclingGridDataSource {
++public:
++    explicit CardSource(std::vector<ResumeEntry> r) : list(std::move(r)) {}
++    size_t getItemCount() override { return this->list.size(); }
+     RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
 -        FavCardCell* cell = dynamic_cast<FavCardCell*>(recycler->dequeueReusableCell("Cell"));
 -        cell->badgeTopRight->setVisibility(brls::Visibility::GONE);
 -        cell->rectProgress->getParent()->setVisibility(brls::Visibility::GONE);
@@ -7525,8 +7712,21 @@ index d326ab6..ea6dd9d 100644
 -            cell->badgeFavorite->setVisibility(nowFav ? brls::Visibility::VISIBLE : brls::Visibility::INVISIBLE);
 -        };
 -        if (!item.poster.empty()) Image::with(cell->picture, item.poster);
--        return cell;
--    }
++        auto* cell = dynamic_cast<FavCardCell*>(recycler->dequeueReusableCell("Cell"));
++        auto& e = this->list.at(index);
++        stremio::Meta m;
++        m.id = accounts::titleOf(e.streamId);
++        m.type = e.streamType;
++        m.name = e.title.empty() ? e.name : e.title;
++        m.poster = e.poster;
++        m.background = e.background;
++        fillPoster(cell, m);
++        size_t cut = e.name.find(" · ");
++        cell->labelExt->setText((ResumeTracker::instance().isWatched(e.streamId) ? "✔ " : "") +
++            (cut == std::string::npos ? "" : e.name.substr(cut + 4)));
++        cell->labelExt->setVisibility(brls::Visibility::VISIBLE);
+         return cell;
+     }
 -
 -    void onItemSelected(brls::Box* recycler, size_t index) override {
 -        if (index == this->list.size()) {
@@ -7536,26 +7736,14 @@ index d326ab6..ea6dd9d 100644
 -        }
 -        brls::Application::pushActivity(
 -            new brls::Activity(new StremioDetail(this->list.at(index))), brls::TransitionAnimation::NONE);
-+    ContinueCell() {
-+        this->registerAction(tr("Remove", "Remover"), brls::BUTTON_X, [this](brls::View*) {
-+            if (this->onToggleFav) this->onToggleFav();
-+            return true;
-+        });
-+        this->registerAction(tr("Choose source", "Escolher fonte"), brls::BUTTON_START, [this](brls::View*) {
-+            if (this->onChoose) this->onChoose();
-+            return true;
-+        });
-+        this->registerAction(tr("Open page", "Abrir página"), brls::BUTTON_BACK, [this](brls::View*) {
-+            if (this->onPage) this->onPage();
-+            return true;
-+        });
-     }
+-    }
 -
--    void clearData() override { this->list.clear(); }
--
--private:
++    void onItemSelected(brls::Box*, size_t index) override { StreamPicker::open(this->list.at(index)); }
+     void clearData() override { this->list.clear(); }
+ 
+ private:
 -    std::vector<stremio::Meta> list;
-+    std::function<void()> onChoose, onPage;
++    std::vector<ResumeEntry> list;
  };
  
 -// Continue Watching: poster cards with a progress bar; selecting one fetches
@@ -7768,10 +7956,11 @@ index d326ab6..ea6dd9d 100644
 +
 +    later(this, [this]() {
 +        bool resume = this->continueRec && !ResumeTracker::instance().continueWatching().empty();
-+        brls::Application::giveFocus(resume ? (brls::View*)this->continueRec : this->railHome);
++        brls::Application::giveFocus(this->cardRec ? (brls::View*)this->cardRec : resume ? (brls::View*)this->continueRec : this->railHome);
 +        stremio::refreshAddons(AppConfig::instance().configDir());
 +        airing::refresh();
 +        catch_up::refresh();
++        StreamPicker::keepNew();
 +        updates::checkQuietly();
 +        if (crash_log::crashed()) {
 +            crash_log::told();
@@ -7935,6 +8124,7 @@ index d326ab6..ea6dd9d 100644
 +        this->accountsAt = brls::getCPUTimeUsec();
 +        accounts::stremioaccount::refresh();
 +        catch_up::refresh();
++        StreamPicker::keepNew();
 +        airing::refresh();
 +    }
  
@@ -7953,6 +8143,14 @@ index d326ab6..ea6dd9d 100644
 -    });
 -}
 +    homecache::saveLater();
++    // The network came or went.
++    if (brls::getCPUTimeUsec() - this->networkAt > 5000000) {
++        this->networkAt = brls::getCPUTimeUsec();
++        if (console::online() != this->wasOnline) {
++            this->wasOnline = !this->wasOnline;
++            this->rebuildWanted = true;
++        }
++    }
  
 -// Anime row: 5 trending titles from Kitsu + the More card. The card is shown
 -// even if the fetch fails, so the anime screen stays reachable.
@@ -8229,7 +8427,7 @@ index d326ab6..ea6dd9d 100644
 +        rec->registerCell("Cell", []() -> RecyclingGridItem* { return new ContinueCell(); });
 +    else
 +        rec->registerCell("Cell", FavCardCell::create);
-+    if (!key.empty())
++    if (!key.empty() && key != "card")
 +        rec->registerAction(tr("See more", "Ver mais"), brls::BUTTON_RB, [key](brls::View*) {
 +            open(new StremioDiscover(key));
 +            return true;
@@ -8249,26 +8447,17 @@ index d326ab6..ea6dd9d 100644
 -            break;
 +void StremioHome::buildRows() {
 +    this->freshShown = this->freshIds();
-+    const auto all = rowcfg::registry();
-+    for (auto& row : rowcfg::load()) {
-+        if (!row.second) continue;
-+        if (row.first == rowcfg::CONTINUE) {
-+            this->continueRec = this->addCarousel(tr("Continue Watching", "Continuar a ver"), "", "");
-+            auto& views = this->column->getChildren();
-+            this->continueHeader = views[views.size() - 2];
-+            this->refreshContinue();
-+            continue;
++    this->wasOnline = console::online();
++    if (!this->wasOnline) {
++        std::vector<ResumeEntry> have;
++        for (auto& i : saved::items())
++            if (i.state == saved::DONE) have.push_back(i.key);
++        if (!have.empty()) {
++            auto* rec = this->addCarousel(tr("On the SD card", "No cartão SD"), tr("No network", "Sem rede"), "card");
++            rec->setDataSource(new CardSource(std::move(have)));
++            this->cardRec = rec;
          }
-+        for (auto& def : all)
-+            if (def.key == row.first) {
-+                auto* rec = this->addCarousel(def.title, join({def.source, def.kind}), def.key);
-+                rec->showSkeleton(8);
-+                this->pending.push_back({rec, def.url, def.key});
-+                break;
-+            }
-+    }
-+}
- 
+-
 -    // Park focus on a row that can actually take it BEFORE we tear down the
 -    // old cells. If parking failed (everything else still loading), fall back
 -    // to the home box so focus can never stay on a cell about to be destroyed
@@ -8292,36 +8481,13 @@ index d326ab6..ea6dd9d 100644
 -        this->continueRec->setDataSource(new ContinueSource(cw));
 -        if (focusHere) brls::sync([this, focusX]() { this->continueRec->focusNearest(focusX); });
 -        this->enrichContinue();  // resolve any non-English / stale titles, then rebuild once
-+void StremioHome::rebuildRows() {
-+    bool inside = isInside(brls::Application::getCurrentFocus(), this->column);
-+    if (inside) {
-+        brls::Application::giveFocus(this->railHome);  // nothing may point into the old rows
-+        this->heroId.clear();                          // the first row to arrive takes the focus back
-+    }
-+    this->generation++;
-+    this->pending.clear();
-+    this->continueRec = nullptr;
-+    this->continueHeader = nullptr;
-+    this->column->setLastFocusedView(nullptr);
-+    this->column->clearViews(true);
-+    this->applyPrefs();
-+    this->buildRows();
-+    this->column->invalidate();
-+    this->scroll->setContentOffsetY(0, false);
-+    if (inside && this->continueRec && !ResumeTracker::instance().continueWatching().empty()) {
-+        unsigned gen = this->generation;
-+        ASYNC_RETAIN
-+        brls::sync([ASYNC_TOKEN, gen]() {
-+            ASYNC_RELEASE
-+            if (gen == this->generation && isOnTop(this)) brls::Application::giveFocus(this->continueRec);
-+        });
      }
 -    // Force a clean relayout of the whole column: a row toggling between
 -    // hidden and visible mid-frame left everything below it with a doubled
 -    // left padding (the "band on the left side" bug).
 -    this->boxHome->invalidate();
- }
- 
+-}
+-
 -// Resolve English titles (and series "Name · S1E5") from Cinemeta for any
 -// Continue-Watching entry not yet enriched, persist them, and rebuild the row
 -// once when done. Only ever touches the (retained) activity and its row — never
@@ -8352,12 +8518,76 @@ index d326ab6..ea6dd9d 100644
 -        for (brls::View* f = brls::Application::getCurrentFocus(); f != nullptr; f = f->getParent())
 -            if (f == this->continueRec) {
 -                focusHere = true;
--                break;
--            }
++    const auto all = rowcfg::registry();
++    for (auto& row : rowcfg::load()) {
++        if (!row.second) continue;
++        if (row.first == rowcfg::CONTINUE) {
++            this->continueRec = this->addCarousel(tr("Continue Watching", "Continuar a ver"), "", "");
++            auto& views = this->column->getChildren();
++            this->continueHeader = views[views.size() - 2];
++            this->refreshContinue();
++            continue;
++        }
++        for (auto& def : all)
++            if (def.key == row.first) {
++                auto* rec = this->addCarousel(def.title, join({def.source, def.kind}), def.key);
++                rec->showSkeleton(8);
++                this->pending.push_back({rec, def.url, def.key});
+                 break;
+             }
 -        float focusX = focusHere ? brls::Application::getCurrentFocus()->getFrame().getMidX() : 0;
 -        this->continueRec->setDataSource(new ContinueSource(fresh));
 -        if (focusHere) brls::sync([this, focusX]() { this->continueRec->focusNearest(focusX); });
 -    };
+-
+-    for (auto& e : todo) {
+-        const std::string id = e.streamId;  // movie id == ttID (no ":season:episode")
+-        const std::string oldName = e.name;
++    }
++}
+ 
+-        std::string url = stremio::CINEMETA + "/meta/movie/" + id + ".json";
++void StremioHome::rebuildRows() {
++    bool inside = isInside(brls::Application::getCurrentFocus(), this->column);
++    if (inside) {
++        brls::Application::giveFocus(this->railHome);  // nothing may point into the old rows
++        this->heroId.clear();                          // the first row to arrive takes the focus back
++    }
++    this->generation++;
++    this->pending.clear();
++    this->continueRec = nullptr;
++    this->cardRec = nullptr;
++    this->continueHeader = nullptr;
++    this->column->setLastFocusedView(nullptr);
++    this->column->clearViews(true);
++    this->applyPrefs();
++    this->buildRows();
++    this->column->invalidate();
++    this->scroll->setContentOffsetY(0, false);
++    if (inside && this->continueRec && !ResumeTracker::instance().continueWatching().empty()) {
++        unsigned gen = this->generation;
+         ASYNC_RETAIN
+-        stremio::getJSON<stremio::MetaResult>(
+-            [ASYNC_TOKEN, id, oldName, pending, changed, finalize](stremio::MetaResult r) {
+-                ASYNC_RELEASE
+-                if (!r.meta.name.empty()) {
+-                    ResumeTracker::instance().updateMeta(id, r.meta.name, "");
+-                    if (r.meta.name != oldName) *changed = true;
+-                }
+-                if (--(*pending) == 0) finalize();
+-            },
+-            [ASYNC_TOKEN, pending, finalize](const std::string&) {
+-                ASYNC_RELEASE
+-                if (--(*pending) == 0) finalize();
+-            },
+-            url);
++        brls::sync([ASYNC_TOKEN, gen]() {
++            ASYNC_RELEASE
++            if (gen == this->generation && isOnTop(this)) brls::Application::giveFocus(this->continueRec);
++        });
+     }
+ }
++
 +void StremioHome::showRow(HRecyclerFrame* rec, const std::string& key, std::vector<stremio::Meta> metas) {
 +    unsigned gen = this->generation;
 +    brls::View* focus = brls::Application::getCurrentFocus();
@@ -8389,10 +8619,7 @@ index d326ab6..ea6dd9d 100644
 +            if (gen == this->generation && rec->getDefaultFocus()) brls::Application::giveFocus(rec);
 +        });
 +}
- 
--    for (auto& e : todo) {
--        const std::string id = e.streamId;  // movie id == ttID (no ":season:episode")
--        const std::string oldName = e.name;
++
 +// What the row had last time shows at once; the answer replaces it only when
 +// it is another list.
 +void StremioHome::loadRow(const PendingRow& row) {
@@ -8415,24 +8642,7 @@ index d326ab6..ea6dd9d 100644
 +            brls::Logger::warning("home row: {}", e);
 +        });
 +}
- 
--        std::string url = stremio::CINEMETA + "/meta/movie/" + id + ".json";
--        ASYNC_RETAIN
--        stremio::getJSON<stremio::MetaResult>(
--            [ASYNC_TOKEN, id, oldName, pending, changed, finalize](stremio::MetaResult r) {
--                ASYNC_RELEASE
--                if (!r.meta.name.empty()) {
--                    ResumeTracker::instance().updateMeta(id, r.meta.name, "");
--                    if (r.meta.name != oldName) *changed = true;
--                }
--                if (--(*pending) == 0) finalize();
--            },
--            [ASYNC_TOKEN, pending, finalize](const std::string&) {
--                ASYNC_RELEASE
--                if (--(*pending) == 0) finalize();
--            },
--            url);
--    }
++
 +void StremioHome::refreshContinue() {
 +    this->resumeVersion = ResumeTracker::instance().version();
 +    if (!this->continueRec) return;  // switched off
@@ -8456,13 +8666,16 @@ index d326ab6..ea6dd9d 100644
 +            else
 +                brls::Application::giveFocus(this->scroll);
 +        });
- }
++}
 diff --git a/app/src/activity/stremio_library.cpp b/app/src/activity/stremio_library.cpp
-index 4e31ff1..38e49b5 100644
+index 4e31ff1..7303ec2 100644
 --- a/app/src/activity/stremio_library.cpp
 +++ b/app/src/activity/stremio_library.cpp
-@@ -4,6 +4,8 @@
+@@ -2,8 +2,11 @@
+     Stremio library screen -- implementation.
+ */
  #include "activity/stremio_library.hpp"
++#include "activity/stremio_lists.hpp"
  #include "activity/stremio_detail.hpp"
  #include "activity/stremio_favourites.hpp"
 +#include "activity/stremio_saved.hpp"
@@ -8470,7 +8683,7 @@ index 4e31ff1..38e49b5 100644
  #include "view/recycling_grid.hpp"
  #include "view/video_card.hpp"
  #include "view/svg_image.hpp"
-@@ -13,10 +15,18 @@
+@@ -13,10 +16,18 @@
  #include <algorithm>
  
  using namespace brls::literals;
@@ -8490,7 +8703,7 @@ index 4e31ff1..38e49b5 100644
  
  std::string lower(std::string s) {
      std::transform(s.begin(), s.end(), s.begin(), ::tolower);
-@@ -34,35 +44,13 @@ public:
+@@ -34,35 +45,13 @@ public:
      RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
          FavCardCell* cell = dynamic_cast<FavCardCell*>(recycler->dequeueReusableCell("Cell"));
          auto item = this->list.at(index);
@@ -8528,7 +8741,7 @@ index 4e31ff1..38e49b5 100644
      }
  
      void clearData() override { this->list.clear(); }
-@@ -95,7 +83,7 @@ brls::Box* makePill(brls::Label** lblOut, const std::string& text) {
+@@ -95,7 +84,7 @@ brls::Box* makePill(brls::Label** lblOut, const std::string& text) {
  StremioLibrary::StremioLibrary() {
      this->setAxis(brls::Axis::COLUMN);
      this->setDimensions(brls::Application::contentWidth, brls::Application::contentHeight);
@@ -8537,7 +8750,7 @@ index 4e31ff1..38e49b5 100644
  
      // ---- Top bar: headline + search + sort --------------------------------
      auto* top = new brls::Box();
-@@ -110,8 +98,24 @@ StremioLibrary::StremioLibrary() {
+@@ -110,8 +99,27 @@ StremioLibrary::StremioLibrary() {
      this->headline->setGrow(1.0f);
      top->addView(this->headline);
  
@@ -8559,12 +8772,15 @@ index 4e31ff1..38e49b5 100644
 +    link(tr("Statistics", "Estatísticas"), []() {
 +        brls::Application::pushActivity(new brls::Activity(new StremioStats()), stremio_theme::transition());
 +    });
++    link(tr("History", "Histórico"), []() {
++        brls::Application::pushActivity(new brls::Activity(new StremioHistory()), stremio_theme::transition());
++    });
 +    this->btnSearch = makePill(&this->lblSearch, tr("Search", "Pesquisar"));
 +    this->btnSort = makePill(&this->lblSort, tr("Sort: Recent", "Ordem: recentes"));
      top->addView(this->btnSearch);
      top->addView(this->btnSort);
      this->addView(top);
-@@ -120,24 +124,24 @@ StremioLibrary::StremioLibrary() {
+@@ -120,24 +128,24 @@ StremioLibrary::StremioLibrary() {
          brls::Application::getImeManager()->openForText(
              [this](const std::string& text) {
                  this->filter = lower(text);
@@ -8593,7 +8809,7 @@ index 4e31ff1..38e49b5 100644
          this->rebuild();
          return true;
      });
-@@ -152,8 +156,8 @@ StremioLibrary::StremioLibrary() {
+@@ -152,8 +160,8 @@ StremioLibrary::StremioLibrary() {
      this->recycler->registerCell("Cell", FavCardCell::create);
      this->addView(this->recycler);
  
@@ -8604,7 +8820,7 @@ index 4e31ff1..38e49b5 100644
          return true;
      });
  
-@@ -161,25 +165,26 @@ StremioLibrary::StremioLibrary() {
+@@ -161,25 +169,26 @@ StremioLibrary::StremioLibrary() {
      // before its cell is recycled. Park focus off the grid first so the
      // highlight can't be left on a recycled cell.
      this->changedSub = Favourites::instance().changed()->subscribe([this]() {
@@ -8635,7 +8851,7 @@ index 4e31ff1..38e49b5 100644
  }
  
  void StremioLibrary::rebuild() {
-@@ -212,10 +217,10 @@ void StremioLibrary::rebuild() {
+@@ -212,10 +221,10 @@ void StremioLibrary::rebuild() {
          break;  // recent = insertion order, already reversed
      }
  
@@ -8649,9 +8865,340 @@ index 4e31ff1..38e49b5 100644
      } else {
          this->recycler->setDataSource(new LibraryGridSource(std::move(list)));
      }
+diff --git a/app/src/activity/stremio_lists.cpp b/app/src/activity/stremio_lists.cpp
+new file mode 100644
+index 0000000..e7fd52e
+--- /dev/null
++++ b/app/src/activity/stremio_lists.cpp
+@@ -0,0 +1,325 @@
++/*
++    The order of a franchise, and the history -- implementation.
++*/
++#include "activity/stremio_lists.hpp"
++#include "activity/stremio_detail.hpp"
++#include "activity/stremio_resume.hpp"
++#include "utils/history.hpp"
++#include "utils/image.hpp"
++#include "utils/thread.hpp"
++#include "view/recycling_grid.hpp"
++#include "view/stremio_theme.hpp"
++
++#include <ctime>
++
++using namespace stremio_theme;
++
++namespace {
++
++struct Line {
++    std::string name, detail, state, poster;
++    bool marked = false;
++};
++
++class LineCell : public RecyclingGridItem {
++public:
++    LineCell() {
++        this->setFocusable(true);
++        this->setAxis(brls::Axis::ROW);
++        this->setAlignItems(brls::AlignItems::CENTER);
++        this->setPadding(8, 22, 8, 10);
++        this->setCornerRadius(12);
++        this->setHighlightCornerRadius(12);
++        this->setHideHighlightBackground(true);
++        this->picture = new brls::Image();
++        this->picture->setDimensions(56, 80);
++        this->picture->setCornerRadius(6);
++        this->picture->setScalingType(brls::ImageScalingType::FILL);
++        this->picture->setFreeTexture(false);
++        this->addView(this->picture);
++        auto* text = new brls::Box(brls::Axis::COLUMN);
++        text->setMarginLeft(18);
++        text->setWidth(800);
++        this->addView(text);
++        for (auto** l : {&this->name, &this->detail}) {
++            *l = new brls::Label();
++            (*l)->setSingleLine(true);
++            (*l)->setWidth(800);
++            text->addView(*l);
++        }
++        this->name->setFontSize(21);
++        this->name->setTextColor(TEXT);
++        this->detail->setFontSize(16);
++        this->detail->setTextColor(TEXT_DIM);
++        this->detail->setMarginTop(5);
++        this->state = new brls::Label();
++        this->state->setFontSize(17);
++        this->state->setTextColor(ACCENT_HI);
++        this->state->setSingleLine(true);
++        this->state->setWidth(220);
++        this->state->setHorizontalAlign(brls::HorizontalAlign::RIGHT);
++        this->addView(this->state);
++    }
++    ~LineCell() override { Image::cancel(this->picture); }
++    void prepareForReuse() override { this->picture->setImageFromRes("img/video-card-bg.png"); }
++    void cacheForReuse() override { Image::cancel(this->picture); }
++
++    brls::Image* picture = nullptr;
++    brls::Label *name = nullptr, *detail = nullptr, *state = nullptr;
++};
++
++class LineSource : public RecyclingGridDataSource {
++public:
++    LineSource(std::vector<Line> lines, std::function<void(size_t)> open) : lines(std::move(lines)), open(std::move(open)) {}
++    size_t getItemCount() override { return this->lines.size(); }
++    float heightForRow(brls::View*, size_t) override { return 96; }
++    RecyclingGridItem* cellForRow(RecyclingView* recycler, size_t index) override {
++        auto* cell = dynamic_cast<LineCell*>(recycler->dequeueReusableCell("Cell"));
++        auto& l = this->lines[index];
++        cell->name->setText(l.name);
++        cell->detail->setText(l.detail);
++        cell->state->setText(l.state);
++        cell->setBackgroundColor(l.marked ? nvgRGBA(123, 91, 245, 110) : SURFACE);
++        if (!l.poster.empty()) Image::with(cell->picture, l.poster);
++        return cell;
++    }
++    void onItemSelected(brls::Box*, size_t index) override {
++        auto act = this->open;
++        act(index);
++    }
++    void clearData() override { this->lines.clear(); }
++
++private:
++    std::vector<Line> lines;
++    std::function<void(size_t)> open;
++};
++
++RecyclingGrid* makePage(brls::Box* page, const std::string& title, brls::Label** note) {
++    page->setAxis(brls::Axis::COLUMN);
++    page->setDimensions(brls::Application::contentWidth, brls::Application::contentHeight);
++    setPagePadding(page, 34, 60, 0, 60);
++    page->setFocusable(true);
++    page->setHideHighlight(true);
++    auto* head = new brls::Label();
++    head->setText(title);
++    head->setFontSize(29);
++    head->setTextColor(TEXT);
++    head->setSingleLine(true);
++    page->addView(head);
++    *note = new brls::Label();
++    (*note)->setFontSize(17);
++    (*note)->setTextColor(TEXT_DIM);
++    (*note)->setMarginTop(6);
++    (*note)->setMarginBottom(14);
++    page->addView(*note);
++    auto* list = new RecyclingGrid();
++    list->setGrow(1.0f);
++    list->setScrollingIndicatorVisible(false);
++    list->spanCount = 1;
++    list->isFlowMode = true;
++    list->estimatedRowSpace = 8;
++    list->registerCell("Cell", []() -> RecyclingGridItem* { return new LineCell(); });
++    page->addView(list);
++    page->registerAction(tr("Back", "Voltar"), brls::BUTTON_B, [](brls::View*) {
++        brls::Application::popActivity(transition());
++        return true;
++    });
++    later(page, [page]() { brls::Application::giveFocus(page); });
++    return list;
++}
++
++// ---- The order ----------------------------------------------------------------
++
++struct Work {
++    stremio::Meta meta;
++    std::string date, kind, status;
++    int episodes = 0, watched = 0;
++    bool main = false;
++};
++
++std::string kindName(const std::string& type) {
++    if (type == "tv") return tr("Season", "Temporada");
++    if (type == "movie") return tr("Film", "Filme");
++    if (type == "ova") return "OVA";
++    if (type == "ona") return "ONA";
++    if (type == "special" || type == "tv_special") return tr("Special", "Especial");
++    return type;
++}
++
++// Worker thread. Follows the relations that belong to the same story.
++std::vector<Work> franchise(const std::string& start) {
++    std::vector<Work> out;
++    std::set<std::string> seen;
++    std::vector<std::pair<std::string, bool>> queue{{start, true}};
++    for (size_t i = 0; i < queue.size() && out.size() < 24; i++) {
++        auto [id, main] = queue[i];
++        if (!seen.insert(id).second) continue;
++        nlohmann::json j;
++        try {
++            j = accounts::mal::get("/anime/" + id +
++                "?fields=mean,media_type,start_date,start_season,num_episodes,genres,alternative_titles,related_anime,my_list_status");
++        } catch (const std::exception&) {
++            if (i == 0) throw;
++            continue;
++        }
++        Work w;
++        w.meta = accounts::mal::toMeta(j);
++        w.date = stremio::jstr(j, "start_date");
++        w.kind = stremio::jstr(j, "media_type");
++        w.episodes = stremio::jint(j, "num_episodes");
++        w.main = main;
++        auto mine = j.find("my_list_status");
++        if (mine != j.end() && mine->is_object()) {
++            w.status = stremio::jstr(*mine, "status");
++            w.watched = stremio::jint(*mine, "num_episodes_watched");
++        }
++        auto related = j.find("related_anime");
++        if (related != j.end() && related->is_array())
++            for (auto& r : *related) {
++                std::string how = stremio::jstr(r, "relation_type");
++                bool line = how == "sequel" || how == "prequel";
++                bool extra = how == "side_story" || how == "parent_story" || how == "full_story";
++                if (line || extra)
++                    queue.push_back({std::to_string(r.at("node").at("id").get<long>()), main && line});
++                if (how == "parent_story" || how == "full_story") queue.back().second = true;
++            }
++        if (w.kind != "music" && w.kind != "pv" && w.kind != "cm") out.push_back(std::move(w));
++    }
++    // "2024", "2024-04" and "2024-04-07" compare well as text; unknown = last.
++    std::stable_sort(out.begin(), out.end(), [](const Work& a, const Work& b) {
++        return (a.date.empty() ? "9999" : a.date) < (b.date.empty() ? "9999" : b.date);
++    });
++    return out;
++}
++
++}  // namespace
++
++StremioOrder::StremioOrder(const std::string& anime, const std::string& name) {
++    this->recycler = makePage(this, tr("Order to watch: ", "Ordem para ver: ") + clamp(name, 50), &this->note);
++    this->note->setText(tr("Loading…", "A carregar…"));
++    this->recycler->showSkeleton();
++    ThreadPool::instance().submit([this, alive = this->alive, anime](HTTP&) {
++        std::vector<Work> works;
++        std::string problem, own;
++        try {
++            own = accounts::mal::idOf(anime);
++            works = franchise(own);
++        } catch (const std::exception& e) {
++            problem = e.what();
++        }
++        brls::sync([this, alive, works, problem, own]() {
++            if (!*alive) return;
++            if (works.empty()) {
++                this->note->setText("");
++                return this->recycler->setEmpty(tr("This did not load: ", "Não carregou: ") + problem);
++            }
++            this->note->setText(tr("By the date they came out. Extras can be left for later.",
++                "Pela data em que saíram. Os extras podem ficar para depois."));
++            std::vector<Line> lines;
++            size_t at = 0, number = 0;
++            for (auto& w : works) {
++                Line l;
++                if (w.main) number++;
++                l.name = (w.main ? std::to_string(number) + ".  " : "") + w.meta.name;
++                l.detail = join({w.main ? "" : "Extra", kindName(w.kind), w.date.substr(0, 4),
++                    w.episodes > 1 ? fmt::format("{} ", w.episodes) + tr("episodes", "episódios") : "",
++                    w.meta.imdbRating.empty() ? "" : "★ " + w.meta.imdbRating});
++                l.state = w.status == "completed" ? tr("✔ Completed", "✔ Completo")
++                    : w.status == "plan_to_watch" ? "Plan to Watch"
++                    : w.status == "on_hold"       ? "On Hold"
++                    : w.status == "dropped"       ? "Dropped"
++                    : w.status == "watching"      ? fmt::format("{}/{}", w.watched, w.episodes > 0 ? std::to_string(w.episodes) : "?")
++                                                  : "";
++                l.poster = w.meta.poster;
++                l.marked = w.meta.id == "mal:" + own;
++                if (l.marked) at = lines.size();
++                lines.push_back(std::move(l));
++            }
++            this->recycler->setDataSource(new LineSource(std::move(lines), [works](size_t i) {
++                brls::Application::pushActivity(new brls::Activity(new StremioDetail(works[i].meta)), transition());
++            }));
++            this->recycler->setDefaultCellFocus(at);
++            this->recycler->selectRowAt(at, false);
++            later(this, [this]() {
++                if (isOnTop(this)) brls::Application::giveFocus(this->recycler);
++            });
++        });
++    });
++}
++
++void StremioOrder::draw(
++    NVGcontext* vg, float x, float y, float width, float height, brls::Style style, brls::FrameContext* ctx) {
++    paintPage(vg, this, x, y, width, height);
++    brls::Box::draw(vg, x, y, width, height, style, ctx);
++    paintStrip(vg, this, x, y, width, height);
++}
++
++// ---- The history ----------------------------------------------------------------
++
++StremioHistory::StremioHistory() {
++    brls::Label* note = nullptr;
++    this->recycler = makePage(this, tr("History", "Histórico"), &note);
++    note->setText(tr("What was marked as watched on this console. X undoes one, on MyAnimeList too if it was the last.",
++        "O que foi marcado como visto nesta consola. O X desfaz, também no MyAnimeList se tiver sido o último."));
++    this->recycler->registerAction(tr("Undo", "Desfazer"), brls::BUTTON_X, [this](brls::View*) {
++        if (auto* cell = dynamic_cast<LineCell*>(brls::Application::getCurrentFocus())) this->undo(cell->getIndex());
++        return true;
++    });
++    this->fill(0);
++}
++
++void StremioHistory::fill(size_t focus) {
++    auto& all = history::all();
++    if (all.empty())
++        return this->recycler->setEmpty(tr("Nothing yet. It starts counting with this version.", "Ainda nada. Começa a contar a partir desta versão."));
++    std::vector<Line> lines;
++    std::vector<stremio::Meta> metas;
++    for (auto e = all.rbegin(); e != all.rend(); ++e) {
++        char when[32];
++        std::time_t t = e->at;
++        std::strftime(when, sizeof(when), "%d/%m  %H:%M", std::localtime(&t));
++        lines.push_back({e->title, join({e->name, e->played ? tr("watched here", "visto aqui") : tr("marked by hand", "marcado à mão")}), when, e->poster});
++        stremio::Meta m;
++        m.id = accounts::titleOf(e->ids.back());
++        m.type = e->type;
++        m.name = e->title;
++        m.poster = e->poster;
++        metas.push_back(m);
++    }
++    focus = std::min(focus, lines.size() - 1);
++    this->recycler->setDataSource(new LineSource(std::move(lines), [metas](size_t i) {
++        brls::Application::pushActivity(new brls::Activity(new StremioDetail(metas[i])), transition());
++    }));
++    this->recycler->setDefaultCellFocus(focus);
++    this->recycler->selectRowAt(focus, false);
++    later(this, [this]() {
++        if (isOnTop(this)) brls::Application::giveFocus(this->recycler);
++    });
++}
++
++void StremioHistory::undo(size_t row) {
++    auto& all = history::all();
++    if (row >= all.size()) return;
++    size_t index = all.size() - 1 - row;
++    history::Entry e = all[index];
++    auto* dialog = new brls::Dialog(e.title + " · " + e.name + "\n\n" + tr("Mark as not watched?", "Marcar como não visto?"));
++    dialog->addButton(tr("No", "Não"), []() {});
++    dialog->addButton(tr("Yes", "Sim"), [this, e, index]() {
++        ResumeTracker::instance().setWatched(e.type, e.ids, false);
++        accounts::mal::stepBack(e.ids.front(), e.ids.back());
++        history::remove(index);
++        brls::Application::notify(tr("Undone", "Desfeito"));
++        later(this, [this, row = history::all().size() - std::min(index, history::all().size())]() {
++            brls::Application::giveFocus(this);
++            this->fill(row);
++        });
++    });
++    dialog->open();
++}
++
++void StremioHistory::draw(
++    NVGcontext* vg, float x, float y, float width, float height, brls::Style style, brls::FrameContext* ctx) {
++    paintPage(vg, this, x, y, width, height);
++    brls::Box::draw(vg, x, y, width, height, style, ctx);
++    paintStrip(vg, this, x, y, width, height);
++}
 diff --git a/app/src/activity/stremio_menu.cpp b/app/src/activity/stremio_menu.cpp
 new file mode 100644
-index 0000000..e7c0c3a
+index 0000000..6d318b0
 --- /dev/null
 +++ b/app/src/activity/stremio_menu.cpp
 @@ -0,0 +1,263 @@
@@ -8724,7 +9271,7 @@ index 0000000..e7c0c3a
 +        title->setIsWrapping(true);
 +        title->setWidth(460);
 +        this->head->addView(title);
-+        this->show(0);
++        this->show(entry.status.empty() ? 1 : 0);
 +    }
 +
 +private:
@@ -9111,10 +9658,10 @@ index 0000000..58d6eea
 +}
 diff --git a/app/src/activity/stremio_player.cpp b/app/src/activity/stremio_player.cpp
 new file mode 100644
-index 0000000..617247c
+index 0000000..bc563de
 --- /dev/null
 +++ b/app/src/activity/stremio_player.cpp
-@@ -0,0 +1,318 @@
+@@ -0,0 +1,325 @@
 +/*
 +    The player -- implementation.
 +*/
@@ -9238,6 +9785,12 @@ index 0000000..617247c
 +            this->updateControls();
 +        }
 +    });
++    this->standInSub = ResumeTracker::instance().standIn()->subscribe([this]() {
++        later(this, [this]() {
++            if (this->host.standIn) this->host.standIn();
++            this->leave(nullptr);
++        });
++    });
 +    this->settingSub = this->video->getSettingEvent()->subscribe([this]() { this->openMenu(-1); });
 +    this->endSub = this->video->getPlayEvent()->subscribe([](int) { return VideoView::close(true); });
 +    MPVCore::instance().setUrl(url);
@@ -9245,6 +9798,7 @@ index 0000000..617247c
 +
 +StremioPlayer::~StremioPlayer() {
 +    MPVCore::instance().getEvent()->unsubscribe(this->mpvSub);
++    ResumeTracker::instance().standIn()->unsubscribe(this->standInSub);
 +    this->video->getSettingEvent()->unsubscribe(this->settingSub);
 +    this->video->getPlayEvent()->unsubscribe(this->endSub);
 +}
@@ -10153,10 +10707,10 @@ index 0000000..f7e89cb
 +    colour(right, tr("Gamma", "Gama"), "gamma");
 +}
 diff --git a/app/src/activity/stremio_resume.cpp b/app/src/activity/stremio_resume.cpp
-index e1cd1c1..39b870c 100644
+index e1cd1c1..d7c3998 100644
 --- a/app/src/activity/stremio_resume.cpp
 +++ b/app/src/activity/stremio_resume.cpp
-@@ -4,6 +4,12 @@
+@@ -4,6 +4,13 @@
  #include "activity/stremio_resume.hpp"
  #include "view/mpv_core.hpp"
  #include "utils/config.hpp"
@@ -10164,12 +10718,23 @@ index e1cd1c1..39b870c 100644
 +#include "api/anime_ids.hpp"
 +#include "api/catch_up.hpp"
 +#include "utils/saved.hpp"
++#include "utils/history.hpp"
 +#include "utils/stats.hpp"
 +#include "utils/ui_prefs.hpp"
  
  #include <fstream>
  #include <sys/stat.h>
-@@ -27,9 +33,18 @@ void ResumeTracker::init() {
+@@ -24,12 +31,28 @@ void ResumeTracker::init() {
+         auto& mpv = MPVCore::instance();
+         switch (e) {
+         case MpvEventEnum::MPV_LOADED:
++            if (this->hasCurrent && this->expected >= 0 && saved::isStandIn(mpv.getInt("file-size"), this->expected)) {
++                this->hasCurrent = this->loaded = false;
++                this->pendingSeek = 0;
++                saved::hold(false);
++                this->standInEvent.fire();
++                break;
++            }
              // Resume: jump to the saved spot once the file is loaded.
              if (this->hasCurrent && this->pendingSeek > 10) mpv.seek(this->pendingSeek, "absolute");
              this->pendingSeek = 0;
@@ -10189,7 +10754,7 @@ index e1cd1c1..39b870c 100644
              long now = (long)time(nullptr);
              if (now - this->lastTick >= 20) {  // save at most every 20s
                  this->lastTick = now;
-@@ -37,10 +52,20 @@ void ResumeTracker::init() {
+@@ -37,10 +60,20 @@ void ResumeTracker::init() {
              }
              break;
          }
@@ -10212,12 +10777,13 @@ index e1cd1c1..39b870c 100644
              break;
          default:
              break;
-@@ -50,9 +75,19 @@ void ResumeTracker::init() {
+@@ -50,9 +83,20 @@ void ResumeTracker::init() {
  
  void ResumeTracker::setCurrent(const ResumeEntry& e) {
      this->current = e;
 +    this->next = ResumeEntry();
      this->hasCurrent = true;
++    this->expected = 0;
 +    // The player still holds the position of the previous title, which would
 +    // count this one as watched.
 +    this->loaded = this->seenToTheEnd = false;
@@ -10232,7 +10798,7 @@ index e1cd1c1..39b870c 100644
      for (auto& it : this->items)
          if (it.streamId == e.streamId) {
              this->pendingSeek = it.position;
-@@ -60,21 +95,92 @@ void ResumeTracker::setCurrent(const ResumeEntry& e) {
+@@ -60,21 +104,121 @@ void ResumeTracker::setCurrent(const ResumeEntry& e) {
          }
  }
  
@@ -10269,9 +10835,37 @@ index e1cd1c1..39b870c 100644
      if (fire) this->changedEvent.fire();
  }
  
++void ResumeTracker::log(const std::string& type, const std::vector<std::string>& ids, bool played) {
++    history::Entry e;
++    e.type = type == "movie" ? "movie" : "series";
++    e.ids = ids;
++    e.at = (long)time(nullptr);
++    e.played = played;
++    std::string id = accounts::titleOf(ids.back());
++    stremio::Meta m = accounts::stremioaccount::known(id);
++    if (m.name.empty() && accounts::titleOf(this->current.streamId) == id) {
++        m.name = this->current.title.empty() ? this->current.name : this->current.title;
++        m.poster = this->current.poster;
++    }
++    e.title = m.name.empty() ? id : m.name;
++    e.poster = m.poster;
++    auto episode = [&id](const std::string& video) {
++        int season = 1, number = 0;
++        std::string rest = video.substr(id.size());
++        if (std::sscanf(rest.c_str(), ":%d:%d", &season, &number) == 1) {
++            number = season;
++            season = 1;
++        }
++        return number > 0 ? fmt::format("S{}E{}", season, number) : std::string();
++    };
++    e.name = ids.size() > 1 ? episode(ids.front()) + " – " + episode(ids.back()) : episode(ids.back());
++    history::add(e);
++}
++
 +void ResumeTracker::setWatched(const std::string& streamType, const std::string& streamId, bool on, bool played) {
 +    if (on) {
 +        if (played && !this->watched.count(streamId)) stats::episode();
++        if (!this->watched.count(streamId)) this->log(streamType, {streamId}, played);
 +        this->watched.insert(streamId);
 +        if (stremio::isAnimeId(streamId))
 +            stremio::reportWatched(streamType, streamId);
@@ -10291,6 +10885,7 @@ index e1cd1c1..39b870c 100644
 +
 +void ResumeTracker::setWatched(const std::string& streamType, const std::vector<std::string>& ids, bool on) {
 +    if (ids.empty()) return;
++    if (on) this->log(streamType, ids, false);
 +    for (auto& id : ids) on ? (void)this->watched.insert(id) : (void)this->watched.erase(id);
 +    std::string title = accounts::titleOf(ids.back());
 +    accounts::stremioaccount::watched(ids, on);
@@ -10327,7 +10922,7 @@ index e1cd1c1..39b870c 100644
  void ResumeTracker::upsert(const ResumeEntry& e) {
      for (auto& it : this->items)
          if (it.streamId == e.streamId) {
-@@ -91,43 +197,53 @@ void ResumeTracker::removeId(const std::string& id) {
+@@ -91,43 +235,53 @@ void ResumeTracker::removeId(const std::string& id) {
  }
  
  void ResumeTracker::remove(const std::string& streamId) {
@@ -10408,7 +11003,7 @@ index e1cd1c1..39b870c 100644
  void ResumeTracker::load() {
      try {
          std::ifstream in(AppConfig::instance().configDir() + "/resume.json");
-@@ -136,6 +252,12 @@ void ResumeTracker::load() {
+@@ -136,6 +290,12 @@ void ResumeTracker::load() {
              in >> j;
              this->items = j.get<std::vector<ResumeEntry>>();
          }
@@ -10421,7 +11016,7 @@ index e1cd1c1..39b870c 100644
      } catch (const std::exception& e) {
          brls::Logger::warning("Resume load: {}", e.what());
          this->items.clear();
-@@ -143,6 +265,9 @@ void ResumeTracker::load() {
+@@ -143,6 +303,9 @@ void ResumeTracker::load() {
  }
  
  void ResumeTracker::save() {
@@ -10431,7 +11026,7 @@ index e1cd1c1..39b870c 100644
      std::string dir = AppConfig::instance().configDir();
      ::mkdir(dir.c_str(), 0777);
      try {
-@@ -151,6 +276,8 @@ void ResumeTracker::save() {
+@@ -151,6 +314,8 @@ void ResumeTracker::save() {
              nlohmann::json j = this->items;
              out << j.dump(2);
          }
@@ -10441,7 +11036,7 @@ index e1cd1c1..39b870c 100644
          brls::Logger::warning("Resume save: {}", e.what());
      }
 diff --git a/app/src/activity/stremio_rows.cpp b/app/src/activity/stremio_rows.cpp
-index 7d814ac..c951d53 100644
+index 7d814ac..e9dd42b 100644
 --- a/app/src/activity/stremio_rows.cpp
 +++ b/app/src/activity/stremio_rows.cpp
 @@ -2,74 +2,123 @@
@@ -10677,7 +11272,7 @@ index 7d814ac..c951d53 100644
      }
      return rows;
  }
-@@ -119,143 +202,782 @@ void save(const std::vector<std::pair<std::string, bool>>& rows) {
+@@ -119,143 +202,784 @@ void save(const std::vector<std::pair<std::string, bool>>& rows) {
      }
  }
  
@@ -11415,7 +12010,7 @@ index 7d814ac..c951d53 100644
 +    std::vector<std::filesystem::path> files;
 +    for (auto& f : std::filesystem::directory_iterator(AppConfig::instance().configDir(), e)) {
 +        std::string name = f.path().filename().string();
-+        bool mine = name.rfind("anime-", 0) == 0 || name.rfind("anime2-", 0) == 0;
++        bool mine = name.rfind("anime-", 0) == 0 || name.rfind("anime2-", 0) == 0 || name.rfind("anime3-", 0) == 0;
 +        for (auto* n : {"homecache.json", "fillers.json", "imdbanime.json"}) mine = mine || name == n;
 +        if (mine) files.push_back(f.path());
 +    }
@@ -11438,6 +12033,8 @@ index 7d814ac..c951d53 100644
 +        fresh.favouriteSubs = p.favouriteSubs;
 +        fresh.groups = p.groups;
 +        fresh.audioBy = p.audioBy;
++        fresh.autoKeep = p.autoKeep;
++        fresh.autoKept = p.autoKept;
 +        fresh.subDelays = p.subDelays;
 +        fresh.sources = p.sources;
 +        fresh.searches = p.searches;
@@ -11541,10 +12138,10 @@ index 7d814ac..c951d53 100644
  }
 diff --git a/app/src/activity/stremio_saved.cpp b/app/src/activity/stremio_saved.cpp
 new file mode 100644
-index 0000000..e35b72d
+index 0000000..db7ee5b
 --- /dev/null
 +++ b/app/src/activity/stremio_saved.cpp
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,189 @@
 +/*
 +    What is on the SD card -- implementation.
 +*/
@@ -11595,7 +12192,17 @@ index 0000000..e35b72d
 +        case saved::PAUSED:
 +            state = tr("Paused", "Em pausa") + (i.size > 0 ? fmt::format("  ·  {}%", (int)(this->done * 100)) : "") + tr("  ·  A goes on", "  ·  A continua");
 +            break;
-+        case saved::WAITING: state = tr("Waiting", "À espera"); break;
++        case saved::WAITING: {
++            state = tr("Waiting", "À espera");
++            if (!i.error.empty()) state += ": " + i.error;
++            if (i.retryAt > (long)std::time(nullptr)) {
++                char at[8];
++                std::time_t t = i.retryAt;
++                std::strftime(at, sizeof(at), "%H:%M", std::localtime(&t));
++                state += tr("  ·  again at ", "  ·  tenta outra vez às ") + at;
++            }
++            break;
++        }
 +        default: state = tr("Stopped: ", "Parado: ") + i.error;
 +        }
 +        if (i.state == saved::DONE) this->done = 0;
@@ -12162,10 +12769,10 @@ index 34f5c01..00f6f7d 100644
 +    });
  }
 diff --git a/app/src/activity/stremio_series.cpp b/app/src/activity/stremio_series.cpp
-index 3628910..027d5d1 100644
+index 3628910..2ebe750 100644
 --- a/app/src/activity/stremio_series.cpp
 +++ b/app/src/activity/stremio_series.cpp
-@@ -1,239 +1,312 @@
+@@ -1,239 +1,328 @@
 -/*
 -    Stremio series + season screens -- implementation.
 -*/
@@ -12615,15 +13222,20 @@ index 3628910..027d5d1 100644
 +        if (i <= episode && !ResumeTracker::instance().isWatched(all[i].id)) before.push_back(all[i].id);
 +        if (i >= episode && ResumeTracker::instance().isWatched(all[i].id)) after.push_back(all[i].id);
 +    }
++    const std::string series = accounts::titleOf(all[episode].id);
++    auto& chosen = UiPrefs::instance().autoKeep;
++    bool automatic = std::find(chosen.begin(), chosen.end(), series) != chosen.end();
 +    size_t missing = 0;
 +    for (size_t i = s.first; i < s.first + s.count; i++)
 +        missing += !ResumeTracker::instance().isWatched(all[i].id) && !saved::find(all[i].id) &&
 +            accounts::unixTime(all[i].released) <= (long)std::time(nullptr);
 +    std::vector<std::string> names{tr("Watched up to here", "Vistos até aqui") + fmt::format("  ({})", before.size()),
 +        tr("Not watched from here on", "Não vistos daqui para a frente") + fmt::format("  ({})", after.size()),
-+        tr("Download what is left of this season", "Descarregar o que falta ver desta temporada") + fmt::format("  ({})", missing)};
++        tr("Download what is left of this season", "Descarregar o que falta ver desta temporada") + fmt::format("  ({})", missing),
++        automatic ? tr("✔  New episodes download by themselves", "✔  Os episódios novos descarregam sozinhos")
++                  : tr("Download new episodes by themselves", "Descarregar sozinho os episódios novos")};
 +    std::string title = fmt::format("S{}E{}", all[episode].season, all[episode].episode);
-+    auto* menu = new brls::Dropdown(title, names, [](int) {}, 0, [this, before, after, s](int choice) {
++    auto* menu = new brls::Dropdown(title, names, [](int) {}, 0, [this, before, after, s, series, automatic](int choice) {
 +        auto& tracker = ResumeTracker::instance();
 +        if (choice == 0 && !before.empty()) {
 +            tracker.setWatched("series", before, true);
@@ -12635,6 +13247,17 @@ index 3628910..027d5d1 100644
 +            size_t n = StreamPicker::keepAll(this->list, s.first, s.first + s.count);
 +            brls::Application::notify(n == 0 ? tr("Nothing left to download", "Não falta descarregar nenhum")
 +                                             : fmt::format("{} ", n) + tr("in the queue. They are in the Library, Downloads", "na fila. Estão na Biblioteca, Descarregados"));
++        } else if (choice == 3) {
++            auto& prefs = UiPrefs::instance();
++            if (automatic)
++                prefs.autoKeep.erase(std::remove(prefs.autoKeep.begin(), prefs.autoKeep.end(), series), prefs.autoKeep.end());
++            else
++                prefs.autoKeep.push_back(series);
++            prefs.save();
++            brls::Application::notify(automatic ? tr("No longer downloaded by themselves", "Já não descarregam sozinhos")
++                                                : tr("Up to three ahead, looked for every hour while the app is open",
++                                                      "Até três à frente, procurados de hora a hora com a app aberta"));
++            if (!automatic) StreamPicker::keepNew(true);
 +        }
 +    });
 +    brls::Application::pushActivity(new brls::Activity(menu), stremio_theme::transition());
@@ -12851,7 +13474,7 @@ index 0000000..3387369
 +    paintStrip(vg, this, x, y, width, height);
 +}
 diff --git a/app/src/activity/stremio_streams.cpp b/app/src/activity/stremio_streams.cpp
-index abe5550..ccd729f 100644
+index abe5550..ad6737c 100644
 --- a/app/src/activity/stremio_streams.cpp
 +++ b/app/src/activity/stremio_streams.cpp
 @@ -1,8 +1,7 @@
@@ -12864,7 +13487,7 @@ index abe5550..ccd729f 100644
  */
  #include "activity/stremio_streams.hpp"
  #include "activity/stremio_resume.hpp"
-@@ -10,170 +9,516 @@
+@@ -10,170 +9,574 @@
  #include "view/svg_image.hpp"
  #include "view/mpv_core.hpp"
  #include "tab/remote_view.hpp"
@@ -12876,6 +13499,7 @@ index abe5550..ccd729f 100644
 +#include "activity/stremio_player.hpp"
 +#include "api/accounts.hpp"
 +#include "activity/stremio_ending.hpp"
++#include "utils/console.hpp"
 +#include "utils/saved.hpp"
 +#include "utils/stats.hpp"
  #include "api/stremio.hpp"
@@ -13072,12 +13696,35 @@ index abe5550..ccd729f 100644
 +    return most > 0 && gigabytes(s) > most * (movie ? 4 : 1);
 +}
 +
++// 720p, always or while the console is in the hands.
++bool wants720() {
++    int r = UiPrefs::instance().resolution;
++    return r == 1 || (r == 2 && console::handheld());
++}
++
++// With a quality for each mode, the release last used only counts when it has
++// the one for the mode at hand.
++bool fitsMode(const stremio::Stream& s) {
++    if (UiPrefs::instance().resolution != 2) return true;
++    std::string res = resolutionOf(s);
++    return res.empty() || res == (wants720() ? "720p" : "1080p");
++}
++
++// Not in the debrid service's store yet: it would have to fetch it first.
++bool isUncached(const stremio::Stream& s) {
++    std::string text = s.name + " " + s.title + " " + s.description;
++    return text.find("⏳") != std::string::npos || text.find("⬇") != std::string::npos ||
++        text.find("download]") != std::string::npos || text.find("ncached") != std::string::npos;
++}
++
++int64_t announced(const stremio::Stream& s) { return (int64_t)(gigabytes(s) * 1e9); }
++
 +// How good a stream is to start unasked. Below zero: better let the user pick.
 +int score(const stremio::Stream& s, bool movie) {
 +    const std::string text = describe(s);
 +    auto has = [](const std::string& where, const char* pattern) { return !stremio::reFirst(where, pattern).empty(); };
 +    std::string res = resolutionOf(s);
-+    bool small = UiPrefs::instance().resolution == 1;
++    bool small = wants720();
 +    int rule = ruleFor(s);
 +    int points = res == "1080p" ? (small ? 300 : 400) : res == "720p" ? (small ? 400 : 300) : res.empty() ? 200 : 150;
 +    if (isHeavy(s)) points -= 1000;
@@ -13090,6 +13737,7 @@ index abe5550..ccd729f 100644
 +    if (has(text, "(hi10|10.?bit)") && has(text, "(x264|h.?264|\\bavc\\b)")) points -= 250;
 +    if (rule < 0) points -= 3000;
 +    if (rule > 0) points += 500;
++    if (isUncached(s)) points -= 140;
 +    if (tooLarge(s, movie)) points -= 1000;
 +    double gb = gigabytes(s);
 +    double limit = movie ? 14 : 4;  // more than this struggles on the console's Wi-Fi
@@ -13114,7 +13762,7 @@ index abe5550..ccd729f 100644
 +        if (tried.count(streams[i].url)) continue;
 +        int points = score(streams[i], isMovie(videoId));
 +        if (isFavourite(streams[i], videoId)) points = 9000;  // the user's word, whatever it is
-+        if (!group.empty() && streams[i].bingeGroup == group) points += 700;
++        if (!group.empty() && streams[i].bingeGroup == group && fitsMode(streams[i])) points += 700;
 +        if (like && points > 0) {
 +            if (resolutionOf(streams[i]) == resolutionOf(*like)) points += 250;
 +            std::string who = groupOf(*like);
@@ -13410,6 +14058,39 @@ index abe5550..ccd729f 100644
 +    return n;
 +}
 +
++void StreamPicker::keepNew(bool now) {
++    static brls::Time last = 0;
++    if (!now && last > 0 && brls::getCPUTimeUsec() - last < 3500 * 1000000LL) return;
++    last = brls::getCPUTimeUsec();
++    for (auto& title : UiPrefs::instance().autoKeep)
++        stremio::getJSON<stremio::MetaResult>(
++            [](stremio::MetaResult r) {
++                if (r.meta.videos.empty()) return;
++                EpisodeList list = EpisodeList::from(r.meta, r.meta.poster);
++                list.background = r.meta.background;
++                list.toNextUp();
++                auto& prefs = UiPrefs::instance();
++                auto& kept = prefs.autoKept;
++                // The next three to be seen; one that was deleted does not come back.
++                size_t from = list.index;
++                for (size_t i = from; i < std::min(from + 3, list.episodes->size()); i++) {
++                    auto& v = list.episodes->at(i);
++                    long out = accounts::unixTime(v.released);
++                    if (v.season == 0 || out <= 0 || out > (long)std::time(nullptr) || ResumeTracker::instance().isWatched(v.id) ||
++                        saved::find(v.id) || std::find(kept.begin(), kept.end(), v.id) != kept.end())
++                        continue;
++                    list.index = i;
++                    saved::addLater(list.key(), true);
++                    kept.push_back(v.id);
++                    if (kept.size() > 500) kept.erase(kept.begin());
++                    prefs.save();
++                    brls::Application::notify(tr("New, in the queue: ", "Novo, na fila: ") + list.key().name);
++                }
++            },
++            [](const std::string& e) { brls::Logger::warning("new episodes: {}", e); },
++            stremio::metaBase(title) + "/meta/series/" + title + ".json", 2);
++}
++
 +void StreamPicker::serveDownloads() {
 +    static bool done = false;
 +    if (done) return;
@@ -13430,7 +14111,7 @@ index abe5550..ccd729f 100644
 +                int64_t space = saved::freeSpace();
 +                if (gb > 0 && space >= 0 && gb * 1e9 > space - 200e6)
 +                    return then({"", "", tr("not enough space on the card", "sem espaço no cartão"), {}});
-+                then({s.url, oneLine(s.description.empty() ? s.title : s.description), "", s.subtitles});
++                then({s.url, oneLine(s.description.empty() ? s.title : s.description), "", s.subtitles, announced(s)});
 +            },
 +            [then](const std::string& e) { then({"", "", e, {}}); });
 +    });
@@ -13450,7 +14131,7 @@ index abe5550..ccd729f 100644
 +    if (gb > 0 && space >= 0 && gb * 1e9 > space - 200e6)
 +        return brls::Application::notify(tr("Not enough space on the card: ", "Sem espaço no cartão: ") + saved::sizeText(space) +
 +            tr(" free", " livres"));
-+    saved::add(key, s.url, oneLine(s.description.empty() ? s.title : s.description), s.subtitles);
++    saved::add(key, s.url, oneLine(s.description.empty() ? s.title : s.description), s.subtitles, announced(s));
 +    brls::Application::notify(tr("Downloading: ", "A descarregar: ") + key.name +
 +        (gb > 0 ? fmt::format(" ({:.1f} GB)", gb) : ""));
 +}
@@ -13496,7 +14177,7 @@ index abe5550..ccd729f 100644
      this->recycler = new RecyclingGrid();
      this->recycler->setGrow(1.0f);
      this->recycler->setScrollingIndicatorVisible(false);
-@@ -183,26 +528,453 @@ StreamPicker::StreamPicker(
+@@ -183,26 +586,469 @@ StreamPicker::StreamPicker(
      this->recycler->registerCell("Cell", []() -> RecyclingGridItem* { return new StreamCell(); });
      this->addView(this->recycler);
  
@@ -13533,12 +14214,12 @@ index abe5550..ccd729f 100644
 +        if (this->heavy == 0 || this->heavy == this->streams.size()) return true;
 +        this->showHeavy = !this->showHeavy;
 +        this->rebuild(0);
-         return true;
-     });
-+    this->registerAction(stremio_theme::tr("Back", "Voltar"), brls::BUTTON_B, [](brls::View*) {
-+        brls::Application::popActivity(stremio_theme::transition());
 +        return true;
 +    });
++    this->registerAction(stremio_theme::tr("Back", "Voltar"), brls::BUTTON_B, [](brls::View*) {
++        brls::Application::popActivity(stremio_theme::transition());
+         return true;
+     });
 +    auto focused = [this]() -> const stremio::Stream* {
 +        auto* cell = dynamic_cast<StreamCell*>(brls::Application::getCurrentFocus());
 +        return cell && cell->getIndex() < this->streams.size() ? &this->streams[cell->getIndex()] : nullptr;
@@ -13661,7 +14342,10 @@ index abe5550..ccd729f 100644
 +    this->tried.insert(failed.url);
 +    size_t next = pickBest(this->streams, this->key.streamId, "", &failed, this->tried);
 +    if (next == std::string::npos) return;
-+    brls::Application::notify(tr("That source failed. Going on with ", "A fonte falhou. A continuar com ") +
++    std::string why = this->onItsWay ? tr("TorBox is still fetching that one. Trying ", "O TorBox ainda está a carregar essa. A tentar ")
++                                     : tr("That source failed. Going on with ", "A fonte falhou. A continuar com ");
++    this->onItsWay = false;
++    brls::Application::notify(why +
 +        clamp(oneLine(this->streams[next].name), 40));
 +    this->wish = SOURCE;
 +    this->wished = next;
@@ -13709,7 +14393,11 @@ index abe5550..ccd729f 100644
 +        if (this->opened) {  // back to where the press was made, not to a list
 +            brls::sync([]() { brls::Application::popActivity(brls::TransitionAnimation::NONE); });
 +        } else {
-+            this->noteText = tr("That source did not get to open. Choose another one.", "Essa fonte não chegou a abrir. Escolhe outra.");
++            this->noteText = this->onItsWay
++                ? tr("TorBox is still fetching this torrent. Try again in a few minutes, or choose another source.",
++                      "O TorBox ainda está a carregar este torrent. Tenta daqui a uns minutos, ou escolhe outra fonte.")
++                : tr("That source did not get to open. Choose another one.", "Essa fonte não chegou a abrir. Escolhe outra.");
++            this->onItsWay = false;
 +            this->updateNote();
 +        }
 +    }
@@ -13820,6 +14508,7 @@ index abe5550..ccd729f 100644
 +    this->askedAt = at;
 +    this->brokeAt = -1;
 +    ResumeTracker::instance().setCurrent(this->key);
++    ResumeTracker::instance().expect(s.url.rfind("http", 0) == 0 ? announced(s) : -1);
 +    if (at >= 0) ResumeTracker::instance().startAt(at);
 +    this->tellNext();
 +    subtitles::prepare(this->key.streamType, this->key.streamId, s);
@@ -13848,6 +14537,14 @@ index abe5550..ccd729f 100644
 +        this->wishedAt = MPVCore::instance().playback_time;
 +    };
 +    host.prepareNext = [this]() { return this->prepareNext(); };
++    host.standIn = [this]() {
++        this->opened = false;
++        this->brokeAt = -1;
++        this->onItsWay = true;
++        if (this->canRecover()) return this->recover();
++        this->startedByItself = true;  // so that the list says what happened
++        this->patience = 60;
++    };
 +    host.recover = [this]() {
 +        if (!this->canRecover()) return false;
 +        this->recover();
@@ -13926,7 +14623,7 @@ index abe5550..ccd729f 100644
 +            // By itself only when the same release exists for this episode;
 +            // otherwise the choice is the user's.
 +            bool same = !this->lastGroup.empty() && this->autoplayIndex < this->streams.size() &&
-+                this->streams[this->autoplayIndex].bingeGroup == this->lastGroup;
++                this->streams[this->autoplayIndex].bingeGroup == this->lastGroup && fitsMode(this->streams[this->autoplayIndex]);
 +            if (!same && UiPrefs::instance().oneTouch && this->best() != std::string::npos) {
 +                this->autoplayIndex = this->best();
 +                same = true;
@@ -14163,10 +14860,10 @@ index 0000000..ae8d4cf
 +}
 diff --git a/app/src/api/accounts.cpp b/app/src/api/accounts.cpp
 new file mode 100644
-index 0000000..11530a7
+index 0000000..22e2195
 --- /dev/null
 +++ b/app/src/api/accounts.cpp
-@@ -0,0 +1,1350 @@
+@@ -0,0 +1,1369 @@
 +/*
 +    Accounts -- implementation.
 +*/
@@ -14561,6 +15258,15 @@ index 0000000..11530a7
 +        return;
 +    }
 +    int episode = job["episode"];
++    if (job["op"] == "back") {
++        std::string first = anime_ids::video(job.value("first", ""));
++        int from = titleOf(first) == titleOf(job["id"]) && first.size() > titleOf(first).size()
++            ? std::atoi(first.c_str() + first.rfind(':') + 1) : episode;
++        if (now.watched != episode || from < 1) return;  // it has moved on since
++        malJson("PATCH", path, form({{"status", from > 1 ? "watching" : "plan_to_watch"},
++                                   {"num_watched_episodes", std::to_string(from - 1)}}));
++        return;
++    }
 +    // A number past the end means the two sites split the seasons differently.
 +    if (now.total > 0 && episode > now.total) return;
 +    if (now.status != "completed" && episode > now.watched)
@@ -15117,6 +15823,11 @@ index 0000000..11530a7
 +            {"ids", ids}, {"name", titles[title].name}, {"type", titles[title].type}, {"poster", titles[title].poster}});
 +}
 +
++stremio::Meta known(const std::string& title) {
++    auto it = titles.find(title);
++    return it == titles.end() ? stremio::Meta() : it->second;
++}
++
 +void episodesLoaded(const std::string& title, const stremio::MetaDetail& meta) {
 +    auto videos = meta.videos;
 +    // The order the watched field counts in: specials (season 0) come first.
@@ -15376,6 +16087,11 @@ index 0000000..11530a7
 +    if (status == before.status) return;
 +    if (status == "completed") return setCompleted(id, true, before);
 +    enqueue("mal", "status|" + id, {{"op", status.empty() ? "remove" : "status"}, {"id", id}, {"status", status}});
++}
++
++void stepBack(const std::string& first, const std::string& last) {
++    if (!stremio::isAnimeId(last) && last.rfind("tt", 0) != 0) return;
++    enqueue("mal", "back|" + last, {{"op", "back"}, {"id", titleOf(last)}, {"video", last}, {"first", first}});
 +}
 +
 +std::set<std::string> listed() {
@@ -16053,10 +16769,10 @@ index 0000000..ccb6694
 +}  // namespace anime_info
 diff --git a/app/src/api/catalog.cpp b/app/src/api/catalog.cpp
 new file mode 100644
-index 0000000..ad0e2c5
+index 0000000..d2eeebc
 --- /dev/null
 +++ b/app/src/api/catalog.cpp
-@@ -0,0 +1,604 @@
+@@ -0,0 +1,625 @@
 +/*
 +    Catalogs for the Discover page -- implementation.
 +*/
@@ -16213,7 +16929,7 @@ index 0000000..ad0e2c5
 +std::map<std::string, Stored> pools;
 +constexpr int PIECE = 500;
 +
-+std::string poolFile(const std::string& name) { return AppConfig::instance().configDir() + "/anime2-" + name + ".json"; }
++std::string poolFile(const std::string& name) { return AppConfig::instance().configDir() + "/anime3-" + name + ".json"; }
 +
 +Pool readPool(const json& list) {
 +    Pool out;
@@ -16244,7 +16960,8 @@ index 0000000..ad0e2c5
 +// `path` with the piece's offset; from memory, the SD card or the site.
 +Stored poolOf(const std::string& name, const std::string& path) {
 +    const std::string kept = name + (UiPrefs::instance().englishTitles ? "|en" : "");  // titles are set when read
-+    constexpr long DAY = 86400;
++    // Whole rankings change slowly; what airs now does not.
++    const long DAY = name.rfind("bypopularity", 0) == 0 || name.rfind("all", 0) == 0 ? 7 * 86400 : 86400;
 +    long now = (long)std::time(nullptr);
 +    {
 +        std::lock_guard<std::mutex> guard(poolLock);
@@ -16260,6 +16977,7 @@ index 0000000..ad0e2c5
 +            if (now - j.at("at").get<long>() < DAY && now >= j.at("at").get<long>()) {
 +                s.at = j.at("at");
 +                list = j.at("data");
++                s.last = j.value("last", false);
 +            }
 +        }
 +    } catch (const std::exception& e) {
@@ -16270,10 +16988,11 @@ index 0000000..ad0e2c5
 +            "&fields=mean,media_type,start_season,genres,status,num_list_users,alternative_titles");
 +        s.at = now;
 +        list = j.at("data");
++        // It leaves some out of a piece, so the count says nothing.
++        s.last = !j.contains("paging") || !j["paging"].contains("next");
 +        std::ofstream out(poolFile(name));
-+        if (out.is_open()) out << json{{"at", now}, {"data", list}}.dump();
++        if (out.is_open()) out << json{{"at", now}, {"last", s.last}, {"data", list}}.dump();
 +    }
-+    s.last = list.size() < (size_t)PIECE - 20;  // the site may leave a few out
 +    s.pool = std::make_shared<Pool>(readPool(list));
 +    std::lock_guard<std::mutex> guard(poolLock);
 +    if (pools.size() > 24) pools.clear();  // a few hundred kB each
@@ -16323,9 +17042,10 @@ index 0000000..ad0e2c5
 +        "/anime/ranking?ranking_type=" + type + "&offset=" + std::to_string(number * PIECE));
 +}
 +
-+bool fits(const Known& k, const std::vector<int>& genres, const Query& q) {
-+    for (int g : genres)
-+        if (!k.genres.count(g)) return false;
++// `missing`: how many of the genres it may lack; never the first one.
++bool fits(const Known& k, const std::vector<int>& genres, const Query& q, int missing = 0) {
++    for (size_t i = 0; i < genres.size(); i++)
++        if (!k.genres.count(genres[i]) && (i == 0 || --missing < 0)) return false;
 +    for (int g : q.without)
 +        if (k.genres.count(g)) return false;
 +    if (q.order == "airing" && k.status != "currently_airing") return false;
@@ -16337,6 +17057,7 @@ index 0000000..ad0e2c5
 +struct Cursor {
 +    size_t piece = 0;
 +    std::vector<stremio::Meta> rest;
++    std::vector<stremio::Meta> near;  // all the genres but one
 +    bool ended = false;
 +};
 +std::mutex cursorLock;
@@ -16370,11 +17091,18 @@ index 0000000..ad0e2c5
 +            brls::Logger::warning("list: {}", e.what());
 +        }
 +    // Rare mixes need several pieces; a few rows are enough to show the page.
-+    for (int tries = 0; tries < 6 && c.rest.size() < 24 && !c.ended; tries++) {
++    // What there is shows at once; the rest is looked for meanwhile.
++    std::string note;
++    for (int tries = 0; tries < 6 && c.rest.empty() && !c.ended; tries++) {
 +        Stored s = pieceFor(q, c.piece++);
 +        Pool found;
 +        for (auto& k : *s.pool)
-+            if (fits(k, genres, q) && !listed.count(k.meta.id.substr(4))) found.push_back(k);
++            if (listed.count(k.meta.id.substr(4)))
++                continue;
++            else if (fits(k, genres, q))
++                found.push_back(k);
++            else if (genres.size() > 1 && c.near.size() < 120 && fits(k, genres, q, 1))
++                c.near.push_back(k.meta);
 +        // Seasons come by users; several of them have to be put in one order.
 +        if (q.year > 0 || q.order == "new")
 +            std::stable_sort(found.begin(), found.end(), [&q](const Known& a, const Known& b) {
@@ -16382,12 +17110,21 @@ index 0000000..ad0e2c5
 +            });
 +        for (auto& k : found) c.rest.push_back(k.meta);
 +        c.ended = s.last;
++        // Few have such a mix, and those further down hardly anyone knows.
++        if (genres.size() > 1 && c.piece >= 5 && found.size() < 4) c.ended = true;
++    }
++    if (c.ended && c.rest.size() < PER_PAGE && !c.near.empty()) {
++        c.rest.insert(c.rest.end(), c.near.begin(), c.near.end());
++        c.near.clear();
++        note = tr("Few have every genre. Those that lack one come after them.",
++            "Poucos têm todos os géneros. A seguir vêm os que só não têm um deles.");
 +    }
 +    Page page;
 +    size_t n = std::min(PER_PAGE, c.rest.size());
 +    page.metas.assign(c.rest.begin(), c.rest.begin() + n);
 +    c.rest.erase(c.rest.begin(), c.rest.begin() + n);
 +    page.more = !c.rest.empty() || !c.ended;
++    page.note = note;
 +    std::lock_guard<std::mutex> guard(cursorLock);
 +    if (cursors.size() > 20) cursors.clear();
 +    cursors[key] = std::move(c);
@@ -17041,7 +17778,7 @@ index 5468f0c..640983f 100644
      // Exit
 diff --git a/app/src/utils/backup.cpp b/app/src/utils/backup.cpp
 new file mode 100644
-index 0000000..1cfd85a
+index 0000000..d4981e0
 --- /dev/null
 +++ b/app/src/utils/backup.cpp
 @@ -0,0 +1,99 @@
@@ -17064,7 +17801,7 @@ index 0000000..1cfd85a
 +
 +namespace {
 +
-+const char* FILES[] = {"ui.json", "rows.json", "resume.json", "watched.json", "favourites.json", "stats.json"};
++const char* FILES[] = {"ui.json", "rows.json", "resume.json", "watched.json", "favourites.json", "stats.json", "history.json"};
 +
 +std::string dir() { return AppConfig::instance().configDir(); }
 +std::string pending() { return dir() + "/restore.json"; }
@@ -17144,6 +17881,48 @@ index 0000000..1cfd85a
 +}
 +
 +}  // namespace backup
+diff --git a/app/src/utils/console.cpp b/app/src/utils/console.cpp
+new file mode 100644
+index 0000000..266017d
+--- /dev/null
++++ b/app/src/utils/console.cpp
+@@ -0,0 +1,36 @@
++/*
++    What the console is doing right now -- implementation.
++*/
++#include "utils/console.hpp"
++
++#include <borealis.hpp>
++#include <cstdlib>
++
++#ifdef __SWITCH__
++#include <switch.h>
++#endif
++
++namespace console {
++
++bool online() {
++#ifdef __SWITCH__
++    // Connected, not only switched on. It fails when there is no connection.
++    NifmInternetConnectionType type;
++    u32 strength = 0;
++    NifmInternetConnectionStatus status;
++    return R_SUCCEEDED(nifmGetInternetConnectionStatus(&type, &strength, &status)) &&
++        status == NifmInternetConnectionStatus_Connected;
++#else
++    return std::getenv("AURORA_OFFLINE") == nullptr;
++#endif
++}
++
++bool handheld() {
++#ifdef __SWITCH__
++    return appletGetOperationMode() == AppletOperationMode_Handheld;
++#else
++    return std::getenv("AURORA_HANDHELD") != nullptr;
++#endif
++}
++
++}  // namespace console
 diff --git a/app/src/utils/crash_log.cpp b/app/src/utils/crash_log.cpp
 new file mode 100644
 index 0000000..e0fa230
@@ -17380,6 +18159,70 @@ index 0000000..e0fa230
 +}
 +
 +}  // namespace crash_log
+diff --git a/app/src/utils/history.cpp b/app/src/utils/history.cpp
+new file mode 100644
+index 0000000..5383232
+--- /dev/null
++++ b/app/src/utils/history.cpp
+@@ -0,0 +1,58 @@
++/*
++    What was marked as watched here -- implementation. UI thread only.
++*/
++#include "utils/history.hpp"
++#include "utils/config.hpp"
++
++#include <borealis.hpp>
++#include <fstream>
++
++namespace history {
++
++NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Entry, type, ids, title, name, poster, at, played);
++
++namespace {
++
++constexpr size_t MOST = 400;
++std::vector<Entry> list;
++bool loaded = false;
++
++std::string path() { return AppConfig::instance().configDir() + "/history.json"; }
++
++void load() {
++    if (loaded) return;
++    loaded = true;
++    try {
++        std::ifstream in(path());
++        if (in.is_open()) list = nlohmann::json::parse(in).get<std::vector<Entry>>();
++    } catch (const std::exception& e) {
++        brls::Logger::warning("history: {}", e.what());
++    }
++}
++
++void save() {
++    std::ofstream out(path());
++    if (out.is_open()) out << nlohmann::json(list).dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
++}
++
++}  // namespace
++
++void add(const Entry& e) {
++    load();
++    list.push_back(e);
++    if (list.size() > MOST) list.erase(list.begin(), list.begin() + (list.size() - MOST));
++    save();
++}
++
++const std::vector<Entry>& all() {
++    load();
++    return list;
++}
++
++void remove(size_t index) {
++    if (index >= list.size()) return;
++    list.erase(list.begin() + index);
++    save();
++}
++
++}  // namespace history
 diff --git a/app/src/utils/home_cache.cpp b/app/src/utils/home_cache.cpp
 new file mode 100644
 index 0000000..4773e1a
@@ -18662,10 +19505,10 @@ index 0000000..c9a3c3c
 +}
 diff --git a/app/src/utils/saved.cpp b/app/src/utils/saved.cpp
 new file mode 100644
-index 0000000..914042f
+index 0000000..540a5bc
 --- /dev/null
 +++ b/app/src/utils/saved.cpp
-@@ -0,0 +1,313 @@
+@@ -0,0 +1,402 @@
 +/*
 +    Episodes and films kept on the SD card -- implementation.
 +    The list belongs to the UI thread; the download itself runs on a worker and
@@ -18679,6 +19522,8 @@ index 0000000..914042f
 +#include "utils/thread.hpp"
 +#include "view/stremio_theme.hpp"
 +
++#include <algorithm>
++#include <ctime>
 +#include <fstream>
 +
 +using nlohmann::json;
@@ -18688,7 +19533,7 @@ index 0000000..914042f
 +
 +NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Sub, url, lang, name);
 +NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(
-+    Item, key, url, file, source, size, have, state, error, with, subs, findsSource, tries);
++    Item, key, url, file, source, size, have, state, error, with, subs, findsSource, tries, expect, retryAt, waits, patient);
 +
 +namespace {
 +
@@ -18721,6 +19566,40 @@ index 0000000..914042f
 +void next();
 +void start(const std::string& id);
 +
++// Try again in a while instead of giving up. False: it has waited enough.
++bool putOff(Item& i, int minutes, int most, const std::string& why) {
++    if (i.waits >= most) return false;
++    i.waits++;
++    i.retryAt = (long)std::time(nullptr) + minutes * 60;
++    i.state = WAITING;
++    i.error = why;
++    if (i.findsSource) i.url.clear();
++    return true;
++}
++
++// Watched downloads go, oldest first, until `need` bytes fit the user's limit.
++bool makeRoom(int64_t need, const std::string& except) {
++    int64_t limit = UiPrefs::instance().spaceLimit * 1000000000LL;
++    if (limit <= 0) return true;
++    while (true) {
++        int64_t used = 0, stays = 0;
++        std::string oldest;
++        for (auto& i : list) {
++            if (i.key.streamId == except) continue;
++            used += i.have;
++            if (i.state == DONE && ResumeTracker::instance().isWatched(i.key.streamId) &&
++                ResumeTracker::instance().playing() != i.key.streamId) {
++                if (oldest.empty()) oldest = i.key.streamId;
++            } else {
++                stays += i.have;
++            }
++        }
++        if (used + need <= limit) return true;
++        if (oldest.empty() || stays + need > limit) return false;  // deleting would not be enough
++        remove(oldest);
++    }
++}
++
 +void finish(const std::string& id, const std::string& error, bool stopped, bool startOver, const std::vector<Sub>& subs = {}) {
 +    running.clear();
 +    cancel = nullptr;
@@ -18729,6 +19608,25 @@ index 0000000..914042f
 +        if (startOver) std::remove(path.c_str());
 +        i->have = fileSize(path);
 +        bool whole = i->size > 0 && i->have >= i->size;
++        if (whole && !stopped && isStandIn(i->have, i->expect)) {
++            std::remove(path.c_str());
++            for (auto& s : subs) std::remove((dir() + "/" + s.url).c_str());
++            i->size = i->have = 0;
++            std::string why = tr("the torrent is still on its way to the debrid service", "o torrent ainda está a ser carregado no serviço (TorBox)");
++            if (!putOff(*i, i->waits < 6 ? 5 : 20, 30, why)) {
++                i->state = FAILED;
++                i->error = why;
++            }
++            save();
++            changedEvent.fire();
++            return next();
++        }
++        // Not out yet anywhere: asked for again every hour, for two days.
++        if (!whole && !stopped && !startOver && i->patient && i->url.empty() && putOff(*i, 60, 48, error)) {
++            save();
++            changedEvent.fire();
++            return next();
++        }
 +        i->state = whole ? DONE : i->state == PAUSED ? PAUSED : stopped || startOver ? WAITING : FAILED;
 +        i->error = i->state == FAILED ? error : "";
 +        if (whole) i->subs = subs;
@@ -18751,12 +19649,25 @@ index 0000000..914042f
 +void next() {
 +    if (!running.empty() || held) return;
 +    Item* i = nullptr;
++    long now = (long)std::time(nullptr);
++    bool later = false;
 +    for (auto& x : list)
-+        if (x.state == WAITING && (!x.url.empty() || finder)) {
++        if (x.state == WAITING && x.retryAt > now)
++            later = true;
++        else if (x.state == WAITING && (!x.url.empty() || finder)) {
 +            i = &x;
 +            break;
 +        }
++    static bool ticking = false;
++    if (!i && later && !ticking) {
++        ticking = true;
++        brls::delay(30000, []() {
++            ticking = false;
++            next();
++        });
++    }
 +    if (!i) return;
++    i->error.clear();
 +    i->state = RUNNING;
 +    running = i->key.streamId;
 +    cancel = std::make_shared<std::atomic_bool>(false);
@@ -18771,6 +19682,7 @@ index 0000000..914042f
 +        if (!i->source.empty() && i->source != f.source) std::remove((dir() + "/" + i->file).c_str());
 +        i->url = f.url;
 +        i->source = f.source;
++        i->expect = f.expect;
 +        i->with.clear();
 +        for (auto& s : f.subs) i->with.push_back({s.url, s.lang, s.name});
 +        start(id);
@@ -18778,6 +19690,17 @@ index 0000000..914042f
 +}
 +
 +void start(const std::string& videoId) {
++    if (!makeRoom(at(videoId)->expect, videoId)) {
++        Item* i = at(videoId);
++        running.clear();
++        cancel = nullptr;
++        i->state = WAITING;
++        i->error = tr("the space you set for downloads is full", "o espaço que definiste para descarregados está cheio");
++        i->retryAt = (long)std::time(nullptr) + 600;
++        save();
++        changedEvent.fire();
++        return next();
++    }
 +    Item* i = at(videoId);
 +    std::string id = videoId, url = i->url, path = dir() + "/" + i->file;
 +    int64_t have = fileSize(path), known = i->size;
@@ -18891,12 +19814,18 @@ index 0000000..914042f
 +    return out;
 +}
 +
-+void addLater(const ResumeEntry& key) {
++void addLater(const ResumeEntry& key, bool patient) {
 +    if (at(key.streamId)) return;
-+    add(key, "", "", {});
++    add(key, "", "", {}, patient ? -1 : 0);
 +}
 +
-+void add(const ResumeEntry& key, const std::string& url, const std::string& source, const std::vector<stremio::Subtitle>& subs) {
++bool isStandIn(int64_t size, int64_t expect) {
++    if (size <= 0 || size >= 12000000) return false;
++    return expect <= 0 || size < expect / 2;  // a short that small says so itself
++}
++
++void add(const ResumeEntry& key, const std::string& url, const std::string& source, const std::vector<stremio::Subtitle>& subs,
++    int64_t expect) {
 +    if (Item* old = at(key.streamId)) {
 +        if (old->state == DONE || old->state == RUNNING) return;
 +        std::remove((dir() + "/" + old->file).c_str());  // another release: from the start
@@ -18908,6 +19837,8 @@ index 0000000..914042f
 +    i.url = url;
 +    i.source = source;
 +    i.findsSource = url.empty();
++    i.patient = expect < 0;
++    i.expect = std::max<int64_t>(0, expect);
 +    for (auto& s : subs) i.with.push_back({s.url, s.lang, s.name});
 +    for (char c : key.streamId) i.file += std::isalnum((unsigned char)c) ? c : '_';
 +    // Another source while the last one is still being let go: a file of its own.
@@ -18924,7 +19855,8 @@ index 0000000..914042f
 +        if (i->state != FAILED && i->state != PAUSED) return;
 +        if (running == id) return;  // still stopping
 +        i->state = WAITING;
-+        i->tries = 0;
++        i->tries = i->waits = 0;
++        i->retryAt = 0;
 +        if (i->findsSource && i->have == 0) i->url.clear();
 +        i->error.clear();
 +        save();
@@ -20255,10 +21187,10 @@ index 0000000..2d7fefc
 +}
 diff --git a/app/src/view/ui_options.cpp b/app/src/view/ui_options.cpp
 new file mode 100644
-index 0000000..066ea96
+index 0000000..acceaa0
 --- /dev/null
 +++ b/app/src/view/ui_options.cpp
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,198 @@
 +/*
 +    Preferences as lines -- implementation.
 +*/
@@ -20396,8 +21328,11 @@ index 0000000..066ea96
 +std::vector<Option> sources() {
 +    return {
 +        {tr("Preferred quality", "Qualidade preferida"), tr("720p is lighter on a weak Wi-Fi", "720p pesa menos num Wi-Fi fraco"),
-+            []() { return UiPrefs::instance().resolution == 1 ? "720p" : "1080p"; },
-+            [](UiPrefs& p) { p.resolution = p.resolution == 1 ? 0 : 1; }},
++            []() {
++                int r = UiPrefs::instance().resolution;
++                return r == 2 ? tr("1080p on TV, 720p in hand", "1080p na TV, 720p na mão") : r == 1 ? "720p" : "1080p";
++            },
++            [](UiPrefs& p) { p.resolution = (p.resolution + 1) % 3; }},
 +        {tr("Largest file", "Tamanho máximo"), tr("Per episode. Films may be four times that", "Por episódio. Nos filmes vale quatro vezes mais"),
 +            []() {
 +                int gb = UiPrefs::instance().maxSize;
@@ -20418,6 +21353,12 @@ index 0000000..066ea96
 +            [](UiPrefs& p) { p.keepAsks = (p.keepAsks + 1) % 3; }},
 +        {tr("Delete downloads once watched", "Apagar descarregados depois de vistos"), tr("When an episode from the card is over", "Quando acabas um episódio que está no cartão"),
 +            []() { return onOff(UiPrefs::instance().deleteSeen); }, [](UiPrefs& p) { p.deleteSeen = !p.deleteSeen; }},
++        {tr("Space for downloads", "Espaço para descarregados"), tr("When full, the watched ones go first. The others stay", "Quando enche, saem primeiro os já vistos. Os outros ficam"),
++            []() {
++                int gb = UiPrefs::instance().spaceLimit;
++                return gb == 0 ? tr("No limit", "Sem limite") : std::to_string(gb) + " GB";
++            },
++            [](UiPrefs& p) { p.spaceLimit = p.spaceLimit == 0 ? 10 : p.spaceLimit == 10 ? 20 : p.spaceLimit == 20 ? 40 : p.spaceLimit == 40 ? 80 : 0; }},
 +    };
 +}
 +
